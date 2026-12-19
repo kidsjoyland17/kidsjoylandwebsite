@@ -4,144 +4,105 @@ import {
   RiMapPinLine,
   RiTimeLine,
   RiArrowRightSLine,
+  RiArrowUpLine,
 } from "react-icons/ri";
 import logo from "../assets/logo.png";
+
+// Same palette as Hero / Navbar / About / Gallery
+const NAVY   = "#1F2A44";
+const INK    = "#2B2A4C";
+const GREEN  = "#3DBE6B";
+const ORANGE = "#E8571F";
+const DESK   = "#FFD84A";
+const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
+
+// Scalloped edge (same shape as the Navbar top bar)
+const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
+
+const quickLinks = [
+  { label: "Home",       href: "#home" },
+  { label: "About",      href: "#about" },
+  { label: "Programs",   href: "#programs" },
+  { label: "Admissions", href: "#admissions" },
+  { label: "Gallery",    href: "#gallery" },
+  { label: "Contact",    href: "#contact" },
+];
+
+const programs = ["Play Group", "Nursery", "LKG", "UKG", "Day Care", "Activity Classes"];
+
+function FooterHeading({ children }) {
+  return (
+    <h3 className="ft-heading">
+      {children}
+      <svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 5 Q20 1 40 5 T80 4 T118 4" fill="none" stroke={ORANGE} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </h3>
+  );
+}
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer style={{
-      background: "linear-gradient(135deg, #0d1b5e 0%, #1a237e 50%, #1565c0 100%)",
-      color: "#fff",
-      fontFamily: "'Segoe UI', system-ui, sans-serif",
-    }}>
+    <footer className="ft-root" style={{ fontFamily: FONT }}>
 
-      {/* Top accent bar */}
-      <div style={{ height: "4px", background: "linear-gradient(90deg, #FFD700, #FFA500, #FFD700)" }} />
+      {/* yellow scalloped edge continues from the section above */}
+      <svg className="ft-scallop" aria-hidden="true" viewBox="0 0 1200 22" preserveAspectRatio="none">
+        <path d={SCALLOP} fill={DESK} />
+      </svg>
+
+      {/* doodles */}
+      <svg className="ft-doodle ft-bob" aria-hidden="true" viewBox="-20 -20 40 40" style={{ left: "3%", top: "64px", width: 30 }}>
+        <polygon points="0,-16 4,-5 16,-5 6,2 10,14 0,7 -10,14 -6,2 -16,-5 -4,-5" fill="none" stroke={DESK} strokeWidth="2.5" strokeLinejoin="round" />
+      </svg>
+      <svg className="ft-doodle ft-bob" aria-hidden="true" viewBox="-20 -34 56 56" style={{ right: "4%", top: "90px", width: 44, animationDelay: "-1.4s" }}>
+        <path d="M0 0 C0 -14 18 -14 18 0 C18 20 -14 20 -14 -2 C-14 -28 28 -28 28 4" fill="none" stroke={GREEN} strokeWidth="3" strokeLinecap="round" />
+      </svg>
 
       {/* Main content */}
-      <div style={{
-        maxWidth: "1200px",
-        margin: "0 auto",
-        padding: "56px 24px 40px",
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        gap: "40px",
-      }} className="footer-grid">
+      <div className="ft-grid">
 
         {/* Brand */}
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+          <div className="ft-brand">
             <img
               src={logo}
               alt="Kid's Joyland Smart English School logo"
-              width={52}
-              height={52}
+              width={56}
+              height={56}
               loading="lazy"
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "50%",
-                objectFit: "cover",
-                border: "2px solid rgba(255,215,0,0.5)",
-                boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
-                flexShrink: 0,
-              }}
+              className="ft-logo"
             />
             <div>
-              <h2 style={{
-                fontSize: "16px",
-                fontWeight: 700,
-                lineHeight: 1.25,
-                color: "#fff",
-                fontFamily: "'Georgia', serif",
-                margin: 0,
-              }}>
-                Kid's Joyland
-              </h2>
-              <p style={{
-                color: "#dc2626",
-                fontSize: "9px",
-                fontWeight: 700,
-                letterSpacing: "2px",
-                textTransform: "uppercase",
-                margin: "3px 0 0",
-              }}>
-                Smart English School
-              </p>
+              <h2 className="ft-name">Kid's Joyland</h2>
+              <p className="ft-sub">Smart English School</p>
             </div>
           </div>
 
-          <p style={{
-            fontSize: "13.5px",
-            color: "rgba(255,255,255,0.72)",
-            lineHeight: 1.75,
-            marginBottom: "20px",
-          }}>
+          <p className="ft-about">
             A nurturing English-medium school focused on joyful learning,
             creativity, and holistic early childhood development.
           </p>
 
-          {/* Office Hours */}
-          <div style={{
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: "10px",
-            padding: "12px 14px",
-            marginBottom: "20px",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <RiTimeLine style={{ color: "#FFD700", fontSize: "14px", flexShrink: 0 }} />
-              <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "#FFD700" }}>
-                Office Hours
-              </span>
+          {/* Office Hours: sticky note */}
+          <div className="ft-note">
+            <div className="ft-note-head">
+              <RiTimeLine style={{ fontSize: "16px", flexShrink: 0 }} />
+              Office Hours
             </div>
-            <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.85)", margin: 0, lineHeight: 1.5 }}>
-              Mon – Sat: 8:00 AM – 7:00 PM
-            </p>
+            <p>Mon – Sat: 8:00 AM – 7:00 PM</p>
           </div>
         </div>
 
         {/* Quick Links */}
         <div>
-          <h3 style={{
-            fontSize: "14px",
-            fontWeight: 700,
-            letterSpacing: "1.5px",
-            textTransform: "uppercase",
-            color: "#FFD700",
-            marginBottom: "20px",
-            paddingBottom: "10px",
-            borderBottom: "1px solid rgba(255,255,255,0.12)",
-          }}>
-            Quick Links
-          </h3>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-            {[
-              { label: "Home", href: "#home" },
-              { label: "About", href: "#about" },
-              { label: "Programs", href: "#programs" },
-              { label: "Admissions", href: "#admissions" },
-              { label: "Gallery", href: "#gallery" },
-              { label: "Contact", href: "#contact" },
-            ].map((item) => (
+          <FooterHeading>Quick Links</FooterHeading>
+          <ul className="ft-list">
+            {quickLinks.map(item => (
               <li key={item.label}>
-                <a
-                  href={item.href}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "13.5px",
-                    color: "rgba(255,255,255,0.72)",
-                    textDecoration: "none",
-                    transition: "color 0.2s",
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.color = "#FFD700"}
-                  onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.72)"}
-                >
-                  <RiArrowRightSLine style={{ fontSize: "16px", flexShrink: 0 }} />
+                <a href={item.href} className="ft-link">
+                  <RiArrowRightSLine style={{ fontSize: "18px", flexShrink: 0 }} />
                   {item.label}
                 </a>
               </li>
@@ -151,43 +112,12 @@ export default function Footer() {
 
         {/* Programs */}
         <div>
-          <h3 style={{
-            fontSize: "14px",
-            fontWeight: 700,
-            letterSpacing: "1.5px",
-            textTransform: "uppercase",
-            color: "#FFD700",
-            marginBottom: "20px",
-            paddingBottom: "10px",
-            borderBottom: "1px solid rgba(255,255,255,0.12)",
-          }}>
-            Programs
-          </h3>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-            {[
-              "Play Group",
-              "Nursery",
-              "LKG",
-              "UKG",
-              "Day Care",
-              "Activity Classes",
-            ].map((item) => (
+          <FooterHeading>Programs</FooterHeading>
+          <ul className="ft-list">
+            {programs.map(item => (
               <li key={item}>
-                <a
-                  href="#"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "13.5px",
-                    color: "rgba(255,255,255,0.72)",
-                    textDecoration: "none",
-                    transition: "color 0.2s",
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.color = "#FFD700"}
-                  onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.72)"}
-                >
-                  <RiArrowRightSLine style={{ fontSize: "16px", flexShrink: 0 }} />
+                <a href="#" className="ft-link">
+                  <RiArrowRightSLine style={{ fontSize: "18px", flexShrink: 0 }} />
                   {item}
                 </a>
               </li>
@@ -197,108 +127,141 @@ export default function Footer() {
 
         {/* Contact */}
         <div>
-          <h3 style={{
-            fontSize: "14px",
-            fontWeight: 700,
-            letterSpacing: "1.5px",
-            textTransform: "uppercase",
-            color: "#FFD700",
-            marginBottom: "20px",
-            paddingBottom: "10px",
-            borderBottom: "1px solid rgba(255,255,255,0.12)",
-          }}>
-            Contact Us
-          </h3>
+          <FooterHeading>Contact Us</FooterHeading>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-              <RiMapPinLine style={{ fontSize: "16px", color: "#FFD700", marginTop: "2px", flexShrink: 0 }} />
-              <span style={{ fontSize: "13.5px", color: "rgba(255,255,255,0.75)", lineHeight: 1.55 }}>
+          <div className="ft-contact">
+            <div className="ft-row">
+              <span className="ft-ic"><RiMapPinLine /></span>
+              <span className="ft-text">
                 Lal Building, Ghamaria,<br />Jamshedpur, Jharkhand
               </span>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <a
-                href="tel:+917903495153"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  fontSize: "13.5px",
-                  color: "rgba(255,255,255,0.75)",
-                  textDecoration: "none",
-                  transition: "color 0.2s",
-                }}
-                onMouseEnter={e => e.currentTarget.style.color = "#FFD700"}
-                onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.75)"}
-              >
-                <RiPhoneLine style={{ fontSize: "16px", color: "#FFD700", flexShrink: 0 }} />
-                +91 79034 95153
-              </a>
-              <a
-                href="tel:+918797288121"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  fontSize: "13.5px",
-                  color: "rgba(255,255,255,0.75)",
-                  textDecoration: "none",
-                  transition: "color 0.2s",
-                }}
-                onMouseEnter={e => e.currentTarget.style.color = "#FFD700"}
-                onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.75)"}
-              >
-                <RiPhoneLine style={{ fontSize: "16px", color: "#FFD700", flexShrink: 0 }} />
-                +91 87972 88121
-              </a>
-            </div>
-
-            <a
-              href="mailto:kidsjoyland17@gmail.com"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                fontSize: "13.5px",
-                color: "rgba(255,255,255,0.75)",
-                textDecoration: "none",
-                transition: "color 0.2s",
-              }}
-              onMouseEnter={e => e.currentTarget.style.color = "#FFD700"}
-              onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.75)"}
-            >
-              <RiMailLine style={{ fontSize: "16px", color: "#FFD700", flexShrink: 0 }} />
-              kidsjoyland17@gmail.com
+            <a href="tel:+917903495153" className="ft-row ft-hover">
+              <span className="ft-ic"><RiPhoneLine /></span>
+              <span className="ft-text">+91 79034 95153</span>
+            </a>
+            <a href="tel:+918797288121" className="ft-row ft-hover">
+              <span className="ft-ic"><RiPhoneLine /></span>
+              <span className="ft-text">+91 87972 88121</span>
+            </a>
+            <a href="mailto:kidsjoyland17@gmail.com" className="ft-row ft-hover">
+              <span className="ft-ic"><RiMailLine /></span>
+              <span className="ft-text">kidsjoyland17@gmail.com</span>
             </a>
           </div>
         </div>
       </div>
 
       {/* Bottom bar */}
-      <div style={{
-        borderTop: "1px solid rgba(255,255,255,0.12)",
-        textAlign: "center",
-        padding: "18px 24px",
-        fontSize: "12.5px",
-        color: "rgba(255,255,255,0.5)",
-      }}>
-        © {year} Kid's Joyland Smart English School. All rights reserved.
+      <div className="ft-bottom">
+        <span>© {year} Kid's Joyland Smart English School. All rights reserved.</span>
+        <a href="#home" className="ft-top" aria-label="Back to top">
+          <RiArrowUpLine />
+        </a>
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
-          .footer-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 32px !important;
-          }
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        .ft-root {
+          position: relative; overflow: hidden; color: #fff;
+          background-color: ${NAVY};
+          background-image: radial-gradient(rgba(255,255,255,0.07) 1.5px, transparent 1.5px);
+          background-size: 26px 26px;
+        }
+        .ft-scallop { position: absolute; top: -1px; left: 0; width: 100%; height: 14px; z-index: 1; }
+        .ft-doodle { position: absolute; pointer-events: none; z-index: 0; }
+        .ft-bob { animation: ft-bob 3.4s ease-in-out infinite; }
+        @keyframes ft-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .ft-grid {
+          position: relative; z-index: 2;
+          max-width: 1200px; margin: 0 auto; padding: 80px 24px 44px;
+          display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.25fr; gap: 44px;
+        }
+
+        /* brand */
+        .ft-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+        .ft-logo {
+          width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+          background: ${DESK}; border: 3px solid ${DESK}; box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+        }
+        .ft-name { font-family: ${FONT}; font-size: 24px; font-weight: 700; line-height: 1.15; margin: 0; color: #fff; }
+        .ft-sub {
+          color: ${DESK}; font-size: 12px; font-weight: 600; letter-spacing: 1.8px;
+          text-transform: uppercase; margin: 4px 0 0;
+        }
+        .ft-about { font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.78); line-height: 1.75; margin: 0 0 24px; }
+
+        .ft-note {
+          position: relative; display: inline-block; background: #FFF3A3; color: ${INK};
+          padding: 18px 20px 14px; transform: rotate(-2deg);
+          box-shadow: 3px 4px 0 rgba(0,0,0,0.3);
+        }
+        .ft-note::before {
+          content: ""; position: absolute; top: -7px; left: 50%; margin-left: -24px;
+          width: 48px; height: 13px; background: rgba(255,255,255,0.75); border: 1px solid rgba(43,42,76,0.15);
+        }
+        .ft-note-head { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .ft-note p { margin: 0; font-size: 15px; font-weight: 500; }
+
+        /* headings */
+        .ft-heading {
+          position: relative; display: inline-block;
+          font-family: ${FONT}; font-size: 20px; font-weight: 700; color: ${DESK};
+          margin: 0 0 24px; padding-bottom: 10px;
+        }
+        .ft-heading svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; }
+
+        /* link lists */
+        .ft-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 11px; }
+        .ft-link {
+          display: inline-flex; align-items: center; gap: 4px;
+          font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.8); text-decoration: none;
+          transition: color 0.2s, transform 0.2s;
+        }
+        .ft-link:hover { color: ${DESK}; transform: translateX(5px); }
+
+        /* contact */
+        .ft-contact { display: flex; flex-direction: column; gap: 14px; }
+        .ft-row { display: flex; align-items: flex-start; gap: 12px; text-decoration: none; }
+        .ft-ic {
+          width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+          background: ${DESK}; color: ${INK}; border: 2.5px solid ${INK}; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+          display: flex; align-items: center; justify-content: center; font-size: 16px;
+          transition: transform 0.2s;
+        }
+        .ft-text { font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.85); line-height: 1.55; padding-top: 4px; transition: color 0.2s; }
+        .ft-hover:hover .ft-text { color: ${DESK}; }
+        .ft-hover:hover .ft-ic { transform: scale(1.12) rotate(-6deg); }
+
+        /* bottom bar */
+        .ft-bottom {
+          position: relative; z-index: 2;
+          max-width: 1200px; margin: 0 auto; padding: 20px 24px 24px;
+          border-top: 2px dashed rgba(255,216,74,0.45);
+          display: flex; align-items: center; justify-content: space-between; gap: 16px;
+          font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.65);
+        }
+        .ft-top {
+          width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+          background: ${DESK}; color: ${INK}; border: 3px solid ${INK}; box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+          display: flex; align-items: center; justify-content: center; font-size: 22px; text-decoration: none;
+          transition: transform 0.2s;
+        }
+        .ft-top:hover { transform: translateY(-4px); }
+
+        @media (max-width: 1000px) {
+          .ft-grid { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
         }
         @media (max-width: 540px) {
-          .footer-grid {
-            grid-template-columns: 1fr !important;
-            gap: 28px !important;
-          }
+          .ft-grid { grid-template-columns: 1fr; gap: 36px; padding-top: 72px; }
+          .ft-bottom { flex-direction: column-reverse; text-align: center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .ft-bob { animation: none; }
+          .ft-link, .ft-ic, .ft-top { transition: none; }
         }
       `}</style>
     </footer>

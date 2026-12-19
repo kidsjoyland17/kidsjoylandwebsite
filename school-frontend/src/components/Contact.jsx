@@ -6,8 +6,23 @@ import {
   RiTimeLine,
   RiGlobalLine,
   RiSendPlaneLine,
+  RiCheckLine,
 } from "react-icons/ri";
 import api from "@/lib/api";
+
+// Same palette as Hero / Navbar / About / Gallery / Footer
+const NAVY   = "#1F2A44";
+const INK    = "#2B2A4C";
+const GREEN  = "#3DBE6B";
+const ORANGE = "#E8571F";
+const DESK   = "#FFD84A";
+const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
+
+const NOTE_BG = ["#FFF3A3", "#FFC9D6", "#BFE8FF", "#C8F2C2"];
+const NOTE_ROT = [-3, 2.5, 2, -2.5];
+
+// Scalloped edge (same shape as the Navbar top bar)
+const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -50,18 +65,6 @@ export default function Contact() {
     }
   };
 
-  const inputStyle = {
-    width: "100%", padding: "13px 16px", borderRadius: "10px",
-    border: "1.5px solid #e0e0e0", fontSize: "14px", outline: "none",
-    transition: "border-color 0.2s", boxSizing: "border-box",
-    fontFamily: "inherit", background: "#fff", color: "#333",
-  };
-
-  const labelStyle = {
-    display: "block", fontSize: "12.5px", fontWeight: 700,
-    color: "#333", marginBottom: "7px",
-  };
-
   const infoCards = [
     { icon: RiMailLine,   label: "Email Us",     value: "kidsjoyland17@gmail.com" },
     { icon: RiTimeLine,   label: "Office Hours",  value: "Mon – Sat: 8:00 AM – 7:00 PM" },
@@ -70,57 +73,52 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" style={{
-      padding: "80px 24px",
-      background: "#f8f9ff",
-      color: "#333",
-      fontFamily: "'Segoe UI', system-ui, sans-serif",
-    }}>
-      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+    <section id="contact" className="ct-section" style={{ fontFamily: FONT }}>
+
+      {/* scalloped edge in the colour of the section above */}
+      <svg className="ct-scallop" aria-hidden="true" viewBox="0 0 1200 22" preserveAspectRatio="none">
+        <path d={SCALLOP} fill="#FFFBEF" />
+      </svg>
+
+      {/* doodles */}
+      <svg className="ct-doodle ct-bob" aria-hidden="true" viewBox="-20 -20 40 40" style={{ left: "3%", top: "110px", width: 34 }}>
+        <polygon points="0,-16 4,-5 16,-5 6,2 10,14 0,7 -10,14 -6,2 -16,-5 -4,-5" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      </svg>
+      <svg className="ct-doodle ct-bob" aria-hidden="true" viewBox="-6 -26 72 58" style={{ right: "4%", top: "120px", width: 58, animationDelay: "-1.2s" }}>
+        <path d="M0 0 L60 -20 L24 26 Z M24 26 L26 6 L60 -20" fill="#fff" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      </svg>
+
+      <div className="ct-inner">
 
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "56px" }}>
-          <div style={{
-            display: "inline-block", background: "#e8eaf6", color: "#1a237e",
-            borderRadius: "30px", padding: "8px 20px", fontSize: "11px",
-            fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase",
-            marginBottom: "14px",
-          }}>Contact Us</div>
-          <h2 style={{
-            fontSize: "clamp(26px, 4vw, 44px)",
-            fontFamily: "'Georgia', serif",
-            fontWeight: 700, color: "#1a237e", marginBottom: "12px",
-          }}>Get in Touch With Us</h2>
-          <p style={{ color: "#666", fontSize: "15px", maxWidth: "520px", margin: "0 auto", lineHeight: 1.7 }}>
+        <div className="ct-header">
+          <div className="ct-tag">Contact Us</div>
+          <h2 className="ct-heading">
+            Get in{" "}
+            <span className="ct-hl">
+              Touch
+              <svg viewBox="0 0 260 14" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 8 Q40 2 70 8 T140 7 T200 8 T258 5" fill="none" stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />
+              </svg>
+            </span>{" "}
+            With Us
+          </h2>
+          <p className="ct-sub">
             Interested in admissions or have questions? We'd love to hear from you.
             Reach out and our team will respond within 24 hours.
           </p>
         </div>
 
         {/* Main Grid */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1.2fr",
-          gap: "40px",
-          alignItems: "start",
-        }} className="contact-grid">
+        <div className="contact-grid">
 
           {/* Left */}
           <div>
-            <h3 style={{
-              fontFamily: "'Georgia', serif", color: "#1a237e",
-              fontSize: "20px", marginBottom: "14px",
-              display: "flex", alignItems: "center", gap: "8px",
-            }}>
-              <RiMapPin2Line style={{ color: "#e53935" }} />
+            <h3 className="ct-map-title">
+              <RiMapPin2Line style={{ color: ORANGE }} />
               Find Us on Map
             </h3>
-            <div style={{
-              borderRadius: "16px", overflow: "hidden",
-              border: "2px solid #e8eaf6",
-              boxShadow: "0 4px 20px rgba(26,35,126,0.1)",
-              marginBottom: "24px",
-            }}>
+            <div className="ct-map">
               <iframe
                 title="School Location"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3677.636526489018!2d86.1011832!3d22.815928300000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f5e58694b52c27%3A0x15c00c6679da129a!2sKID'S%20JOYLAND%20Smart%20Play%20School!5e0!3m2!1sen!2sin!4v1775362998389!5m2!1sen!2sin"
@@ -133,131 +131,94 @@ export default function Contact() {
               />
             </div>
 
-            {/* Info Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+            {/* Info Cards: sticky notes */}
+            <div className="ct-notes">
               {infoCards.map((item, i) => {
                 const Icon = item.icon;
                 return (
-                  <div key={i} style={{
-                    background: "#fff", borderRadius: "12px", padding: "16px",
-                    border: "1px solid #e8eaf6", textAlign: "center",
-                  }}>
-                    <div style={{
-                      width: "36px", height: "36px",
-                      borderRadius: "50%",
-                      background: "#e8eaf6",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      margin: "0 auto 8px",
-                      color: "#1a237e",
-                      fontSize: "18px",
-                    }}>
-                      <Icon />
-                    </div>
-                    <div style={{
-                      fontSize: "10px", fontWeight: 700, color: "#1a237e",
-                      letterSpacing: "1px", textTransform: "uppercase", marginBottom: "4px",
-                    }}>{item.label}</div>
-                    <div style={{ fontSize: "11.5px", color: "#555", lineHeight: 1.4 }}>{item.value}</div>
+                  <div
+                    key={i}
+                    className="ct-note"
+                    style={{
+                      background: NOTE_BG[i % NOTE_BG.length],
+                      "--r": `${NOTE_ROT[i % NOTE_ROT.length]}deg`,
+                      animationDelay: `${-i}s`,
+                    }}
+                  >
+                    <div className="ct-note-ic"><Icon /></div>
+                    <div className="ct-note-label">{item.label}</div>
+                    <div className="ct-note-value">{item.value}</div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Right: Form */}
-          <div style={{
-            background: "#fff", borderRadius: "24px", padding: "36px 32px",
-            boxShadow: "0 8px 40px rgba(26,35,126,0.1)", border: "1px solid #e8eaf6",
-          }}>
+          {/* Right: Form on notebook paper */}
+          <div className="ct-card">
+            <div className="ct-holes" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, i) => <span key={i} />)}
+            </div>
+
             {submitted ? (
-              <div style={{ textAlign: "center", padding: "40px 0" }}>
-                <div style={{
-                  width: "64px", height: "64px", borderRadius: "50%",
-                  background: "#e8eaf6", border: "2px solid #1a237e",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  margin: "0 auto 16px",
-                  color: "#1a237e", fontSize: "28px",
-                }}>
-                  <RiSendPlaneLine />
-                </div>
-                <h3 style={{ fontFamily: "'Georgia', serif", color: "#1a237e", fontSize: "22px", marginBottom: "8px" }}>
-                  Thank You!
-                </h3>
-                <p style={{ color: "#666", fontSize: "14px" }}>
-                  We've received your inquiry and will get back to you shortly.
-                </p>
+              <div className="ct-thanks">
+                <div className="ct-badge"><RiCheckLine /></div>
+                <h3>Thank You!</h3>
+                <p>We've received your inquiry and will get back to you shortly.</p>
               </div>
             ) : (
               <>
-                <h3 style={{ fontFamily: "'Georgia', serif", color: "#1a237e", fontSize: "22px", marginBottom: "24px" }}>
+                <h3 className="ct-form-title">
                   Enquire Now
+                  <RiSendPlaneLine style={{ color: ORANGE }} />
                 </h3>
                 <form onSubmit={handleSubmit}>
-                  <div style={{ marginBottom: "18px" }}>
-                    <label style={labelStyle}>Full Name *</label>
-                    <input ref={nameRef} type="text" placeholder="Your full name" required style={inputStyle}
-                      onFocus={e => e.target.style.borderColor = "#1a237e"}
-                      onBlur={e  => e.target.style.borderColor = "#e0e0e0"} />
+                  <div className="ct-field">
+                    <label>Full Name *</label>
+                    <input ref={nameRef} type="text" placeholder="Your full name" required className="ct-input" />
                   </div>
-                  <div style={{ marginBottom: "18px" }}>
-                    <label style={labelStyle}>Email Address *</label>
-                    <input ref={emailRef} type="email" placeholder="your@email.com" required style={inputStyle}
-                      onFocus={e => e.target.style.borderColor = "#1a237e"}
-                      onBlur={e  => e.target.style.borderColor = "#e0e0e0"} />
+                  <div className="ct-field">
+                    <label>Email Address *</label>
+                    <input ref={emailRef} type="email" placeholder="your@email.com" required className="ct-input" />
                   </div>
-                  <div style={{ marginBottom: "18px" }}>
-                    <label style={labelStyle}>Phone Number</label>
+                  <div className="ct-field">
+                    <label>Phone Number</label>
                     <input
                       ref={phoneRef}
                       type="tel"
                       placeholder="98765 43210"
                       maxLength={10}
-                      style={inputStyle}
-                      onFocus={e => e.target.style.borderColor = "#1a237e"}
-                      onBlur={e  => e.target.style.borderColor = "#e0e0e0"}
+                      className="ct-input"
                       onChange={e => {
                         const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
                         e.target.value = digits;
                       }}
                     />
                   </div>
-                  <div style={{ marginBottom: "18px" }}>
-                    <label style={labelStyle}>Admission For Grade</label>
-                    <select ref={gradeRef} defaultValue="" style={{ ...inputStyle, cursor: "pointer" }}
-                      onFocus={e => e.target.style.borderColor = "#1a237e"}
-                      onBlur={e  => e.target.style.borderColor = "#e0e0e0"}
-                    >
+                  <div className="ct-field">
+                    <label>Admission For Grade</label>
+                    <select ref={gradeRef} defaultValue="" className="ct-input ct-select">
                       <option value="">Select Grade</option>
                       {["Nursery / KG", "Grade 1–3", "Grade 4–6", "Grade 7–9", "Grade 10"].map(g => (
                         <option key={g} value={g}>{g}</option>
                       ))}
                     </select>
                   </div>
-                  <div style={{ marginBottom: "24px" }}>
-                    <label style={labelStyle}>Message</label>
-                    <textarea ref={messageRef} placeholder="Any specific questions or requirements..." rows={4}
-                      style={{ ...inputStyle, resize: "vertical" }}
-                      onFocus={e => e.target.style.borderColor = "#1a237e"}
-                      onBlur={e  => e.target.style.borderColor = "#e0e0e0"} />
+                  <div className="ct-field" style={{ marginBottom: 26 }}>
+                    <label>Message</label>
+                    <textarea
+                      ref={messageRef}
+                      placeholder="Any specific questions or requirements..."
+                      rows={4}
+                      className="ct-input"
+                      style={{ resize: "vertical" }}
+                    />
                   </div>
-                  <button type="submit" disabled={loading} style={{
-                    width: "100%", padding: "14px",
-                    background: loading ? "#9fa8da" : "linear-gradient(135deg, #1a237e, #3949ab)",
-                    color: "#fff", border: "none", borderRadius: "12px",
-                    fontWeight: 700, fontSize: "15px",
-                    cursor: loading ? "not-allowed" : "pointer",
-                    boxShadow: "0 6px 24px rgba(26,35,126,0.3)",
-                    transition: "transform 0.2s, opacity 0.2s",
-                    fontFamily: "inherit",
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                  }}
-                    onMouseEnter={e => { if (!loading) e.currentTarget.style.transform = "scale(1.02)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; }}
-                  >
+                  <button type="submit" disabled={loading} className="ct-submit">
                     {loading ? "Sending..." : (
                       <>
                         Submit Enquiry
-                        <RiSendPlaneLine style={{ fontSize: "16px" }} />
+                        <RiSendPlaneLine style={{ fontSize: "18px" }} />
                       </>
                     )}
                   </button>
@@ -269,14 +230,141 @@ export default function Contact() {
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
-          .contact-grid { grid-template-columns: 1fr !important; }
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        .ct-section {
+          position: relative; overflow: hidden;
+          padding: clamp(72px, 8vw, 104px) clamp(16px, 4vw, 24px) clamp(56px, 7vw, 90px);
+          background: ${DESK}; color: ${NAVY};
         }
-        #contact input::placeholder,
-        #contact textarea::placeholder { color: #aaa; }
-        #contact input,
-        #contact textarea,
-        #contact select { color: #333 !important; }
+        .ct-scallop { position: absolute; top: -1px; left: 0; width: 100%; height: 14px; z-index: 1; }
+        .ct-doodle { position: absolute; pointer-events: none; z-index: 1; }
+        .ct-bob { animation: ct-bob 3.4s ease-in-out infinite; }
+        @keyframes ct-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .ct-inner { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+
+        /* header */
+        .ct-header { text-align: center; margin-bottom: 56px; }
+        .ct-tag {
+          display: inline-block; background: ${ORANGE}; color: #fff;
+          border: 2.5px solid ${INK}; border-radius: 30px; padding: 5px 20px;
+          font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
+          transform: rotate(-2deg); margin-bottom: 18px; box-shadow: 0 3px 0 ${INK};
+        }
+        .ct-heading {
+          font-family: ${FONT}; font-weight: 700; color: ${NAVY};
+          font-size: clamp(30px, 5vw, 56px); line-height: 1.15; margin: 0 0 16px;
+        }
+        .ct-hl { position: relative; display: inline-block; color: ${ORANGE}; }
+        .ct-hl svg { position: absolute; left: 0; bottom: -8px; width: 100%; height: 12px; }
+        .ct-sub { color: ${INK}; font-size: clamp(15px, 1.4vw, 17px); font-weight: 500; max-width: 560px; margin: 0 auto; line-height: 1.7; }
+
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: start; }
+
+        /* map */
+        .ct-map-title {
+          font-family: ${FONT}; color: ${NAVY}; font-size: 24px; font-weight: 700;
+          margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
+        }
+        .ct-map {
+          border: 3px solid ${INK}; border-radius: 24px; overflow: hidden;
+          box-shadow: 8px 8px 0 ${INK}; background: #fff; margin-bottom: 36px;
+        }
+
+        /* sticky-note info cards */
+        .ct-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+        .ct-note {
+          position: relative; padding: 22px 14px 16px; text-align: center; color: ${INK};
+          box-shadow: 3px 4px 0 rgba(43,42,76,0.25);
+          transform: rotate(var(--r)); animation: ct-wig 4s ease-in-out infinite;
+        }
+        .ct-note::before {
+          content: ""; position: absolute; top: -7px; left: 50%; margin-left: -24px;
+          width: 48px; height: 13px; background: rgba(255,255,255,0.7); border: 1px solid rgba(43,42,76,0.15);
+        }
+        .ct-note-ic {
+          width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 8px;
+          background: #fff; border: 2.5px solid ${INK}; box-shadow: 0 3px 0 ${INK};
+          display: flex; align-items: center; justify-content: center; font-size: 20px; color: ${INK};
+        }
+        .ct-note-label { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+        .ct-note-value { font-size: 14px; font-weight: 500; line-height: 1.35; word-break: break-word; }
+        @keyframes ct-wig {
+          0%, 100% { transform: rotate(var(--r)) translateY(0); }
+          50%      { transform: rotate(calc(var(--r) + 1.5deg)) translateY(-3px); }
+        }
+
+        /* form card: notebook paper */
+        .ct-card {
+          position: relative; z-index: 2;
+          background: repeating-linear-gradient(#fff 0 31px, #D5E4F4 31px 32px);
+          background-position: 0 14px;
+          border: 3px solid ${INK}; border-radius: 24px; box-shadow: 8px 8px 0 ${INK};
+          padding: 44px 34px 34px 64px;
+        }
+        .ct-card::before {
+          content: ""; position: absolute; left: 40px; top: 0; bottom: 0; width: 2px; background: #F29A9A;
+        }
+        .ct-holes {
+          position: absolute; top: -9px; left: 0; right: 0;
+          display: flex; justify-content: space-around; padding: 0 28px;
+        }
+        .ct-holes span {
+          width: 14px; height: 14px; border-radius: 50%; background: ${DESK}; border: 2.5px solid ${INK};
+        }
+        .ct-form-title {
+          font-family: ${FONT}; color: ${NAVY}; font-size: 28px; font-weight: 700;
+          margin: 0 0 24px; display: flex; align-items: center; gap: 10px;
+        }
+        .ct-field { margin-bottom: 18px; }
+        .ct-field label { display: block; font-size: 14px; font-weight: 600; color: ${NAVY}; margin-bottom: 7px; }
+        .ct-input {
+          width: 100%; box-sizing: border-box; padding: 12px 16px;
+          border: 2.5px solid ${INK}; border-radius: 14px; background: #fff; color: ${INK};
+          font-family: ${FONT}; font-size: 15px; font-weight: 500; outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .ct-input::placeholder { color: #9a9ab5; }
+        .ct-input:focus { border-color: ${ORANGE}; box-shadow: 0 3px 0 ${ORANGE}; }
+        .ct-select {
+          appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 42px;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%232B2A4C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+          background-repeat: no-repeat; background-position: right 16px center;
+        }
+        .ct-submit {
+          width: 100%; padding: 13px; cursor: pointer;
+          background: ${GREEN}; color: #fff; border: 3px solid ${INK}; border-radius: 50px;
+          box-shadow: 0 5px 0 ${INK}; font-family: ${FONT}; font-weight: 600; font-size: 17px;
+          display: flex; align-items: center; justify-content: center; gap: 8px;
+          transition: transform 0.2s;
+        }
+        .ct-submit:hover:not(:disabled) { transform: scale(1.03); }
+        .ct-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        /* thank-you state */
+        .ct-thanks { text-align: center; padding: 36px 0; }
+        .ct-badge {
+          width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px;
+          background: ${DESK}; border: 3.5px solid ${INK}; box-shadow: 0 5px 0 ${INK};
+          display: flex; align-items: center; justify-content: center; font-size: 36px; color: ${INK};
+          animation: ct-bob 2.4s ease-in-out infinite;
+        }
+        .ct-thanks h3 { font-family: ${FONT}; color: ${NAVY}; font-size: 28px; margin: 0 0 8px; }
+        .ct-thanks p { color: ${INK}; font-size: 16px; font-weight: 500; margin: 0; }
+
+        @media (max-width: 900px) {
+          .contact-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+          .ct-card { padding: 38px 18px 26px 48px; box-shadow: 6px 6px 0 ${INK}; }
+          .ct-card::before { left: 30px; }
+          .ct-map { box-shadow: 6px 6px 0 ${INK}; }
+          .ct-notes { gap: 24px 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .ct-bob, .ct-note, .ct-badge { animation: none; }
+          .ct-submit { transition: none; }
+        }
       `}</style>
     </section>
   );

@@ -11,9 +11,34 @@ import logo from "../assets/logo.png";
 
 const links = ["Home", "About", "Gallery", "Testimonials", "Contact"];
 
+const NAVY   = "#1F2A44";
+const INK    = "#2B2A4C";   // same cartoon outline colour as the hero
+const SUN    = "#FFD84A";   // same yellow as the hero "desk"
+const GREEN  = "#3DBE6B";
+const ORANGE = "#E8571F";   // same accent as "Global Leaders"
+const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
+
+// Scalloped bottom edge of the yellow top bar
+const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
+
+// Same look as the hero buttons: ink outline + solid shadow
+const inkBtn = {
+  padding: "8px 22px",
+  borderRadius: "30px",
+  fontWeight: 600,
+  fontSize: "14px",
+  border: `3px solid ${INK}`,
+  boxShadow: `0 4px 0 ${INK}`,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  transition: "transform 0.2s",
+  fontFamily: FONT,
+};
+
 export default function Navbar({ onOpenAdmission }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive]     = useState("Home");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,6 +54,26 @@ export default function Navbar({ onOpenAdmission }) {
     };
   }, [menuOpen]);
 
+  // Highlight the link of the section currently on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const match = links.find(l => l.toLowerCase() === entry.target.id);
+            if (match) setActive(match);
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" }
+    );
+    links.forEach(l => {
+      const el = document.getElementById(l.toLowerCase());
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   const handleNavClick = (e, link) => {
     e.preventDefault();
     const el = document.getElementById(link.toLowerCase());
@@ -37,61 +82,73 @@ export default function Navbar({ onOpenAdmission }) {
     }
   };
 
+  const contactLink = {
+    display: "flex", alignItems: "center", gap: "5px",
+    color: NAVY, textDecoration: "none", fontWeight: 500,
+  };
+  const hoverAccent = {
+    onMouseEnter: e => (e.currentTarget.style.color = ORANGE),
+    onMouseLeave: e => (e.currentTarget.style.color = NAVY),
+  };
+
+  const pressIn  = e => (e.currentTarget.style.transform = "scale(1.05)");
+  const pressOut = e => (e.currentTarget.style.transform = "scale(1)");
+
   return (
     <>
       {/* Top Info Bar */}
-      <div
-        className="top-bar"
-        style={{
-          background: "linear-gradient(90deg, #0d1b5e 0%, #1a237e 60%, #0d47a1 100%)",
-          color: "#fff",
-          fontSize: "12px",
-          fontFamily: "'Segoe UI', system-ui, sans-serif",
-          padding: "7px 24px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "6px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
-          <a
-            href="tel:+917903495153"
-            style={{ display: "flex", alignItems: "center", gap: "5px", color: "#fff", textDecoration: "none" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#FFD700")}
-            onMouseLeave={e => (e.currentTarget.style.color = "#fff")}
-          >
-            <RiPhoneLine style={{ fontSize: "13px" }} />
-            +91 79034 95153
-          </a>
-          <span style={{ opacity: 0.35 }}>|</span>
-          <a
-            href="tel:+918797288121"
-            style={{ display: "flex", alignItems: "center", gap: "5px", color: "#fff", textDecoration: "none" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#FFD700")}
-            onMouseLeave={e => (e.currentTarget.style.color = "#fff")}
-          >
-            <RiPhoneLine style={{ fontSize: "13px" }} />
-            +91 87972 88121
-          </a>
-          <span style={{ opacity: 0.35 }} className="hide-sm">|</span>
-          <a
-            href="mailto:kidsjoyland17@gmail.com"
-            className="hide-sm"
-            style={{ display: "flex", alignItems: "center", gap: "5px", color: "#fff", textDecoration: "none" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#FFD700")}
-            onMouseLeave={e => (e.currentTarget.style.color = "#fff")}
-          >
-            <RiMailLine style={{ fontSize: "13px" }} />
-            kidsjoyland17@gmail.com
-          </a>
+      <div className="top-bar-wrap" style={{ background: "#fff" }}>
+        <div
+          className="top-bar"
+          style={{
+            background: SUN,
+            color: NAVY,
+            fontSize: "13px",
+            fontFamily: FONT,
+            padding: "7px 24px 4px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "6px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
+            <a href="tel:+917903495153" style={contactLink} {...hoverAccent}>
+              <RiPhoneLine style={{ fontSize: "14px" }} />
+              +91 79034 95153
+            </a>
+            <span style={{ opacity: 0.35 }}>|</span>
+            <a href="tel:+918797288121" style={contactLink} {...hoverAccent}>
+              <RiPhoneLine style={{ fontSize: "14px" }} />
+              +91 87972 88121
+            </a>
+            <span style={{ opacity: 0.35 }} className="hide-sm">|</span>
+            <a
+              href="mailto:kidsjoyland17@gmail.com"
+              className="hide-sm"
+              style={contactLink}
+              {...hoverAccent}
+            >
+              <RiMailLine style={{ fontSize: "14px" }} />
+              kidsjoyland17@gmail.com
+            </a>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "5px", fontWeight: 500 }}>
+            <RiTimeLine style={{ fontSize: "14px", color: ORANGE }} />
+            Mon - Sat: 8:00 AM - 7:00 PM
+          </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "5px", color: "rgba(255,255,255,0.85)" }}>
-          <RiTimeLine style={{ fontSize: "13px", color: "#FFD700" }} />
-          Mon - Sat: 8:00 AM - 7:00 PM
-        </div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 22"
+          preserveAspectRatio="none"
+          style={{ display: "block", width: "100%", height: "12px", marginBottom: "-1px" }}
+        >
+          <path d={SCALLOP} fill={SUN} />
+        </svg>
       </div>
 
       {/* Main Navbar */}
@@ -101,14 +158,15 @@ export default function Navbar({ onOpenAdmission }) {
           top: 0,
           zIndex: 999,
           background: "#fff",
-          boxShadow: scrolled ? "0 4px 24px rgba(0,0,0,0.13)" : "0 2px 8px rgba(0,0,0,0.07)",
+          borderBottom: `3px solid ${INK}`,   // same outline as the notebook page
+          boxShadow: scrolled ? "0 6px 0 rgba(43,42,76,0.12)" : "none",
           transition: "box-shadow 0.3s",
           padding: "0 24px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           height: "72px",
-          fontFamily: "'Segoe UI', system-ui, sans-serif",
+          fontFamily: FONT,
         }}
       >
         {/* Logo */}
@@ -124,27 +182,29 @@ export default function Navbar({ onOpenAdmission }) {
               height: "50px",
               borderRadius: "50%",
               objectFit: "cover",
-              boxShadow: "0 4px 14px rgba(26,35,126,0.3)",
+              background: SUN,
+              border: `3px solid ${INK}`,
+              boxShadow: `0 3px 0 ${SUN}`,
             }}
           />
           <div>
             <div
               style={{
-                fontFamily: "'Georgia', serif",
+                fontFamily: FONT,
                 fontWeight: 700,
-                fontSize: "20px",
-                color: "#131313",
-                lineHeight: 1.25,
+                fontSize: "21px",
+                color: NAVY,
+                lineHeight: 1.2,
               }}
             >
               {"Kid's Joyland"}
             </div>
             <div
               style={{
-                color: "#FF0000",
+                color: ORANGE,
                 fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "2px",
+                fontWeight: 600,
+                letterSpacing: "1.5px",
                 textTransform: "uppercase",
               }}
             >
@@ -163,69 +223,59 @@ export default function Navbar({ onOpenAdmission }) {
               <a
                 href={"#" + link.toLowerCase()}
                 onClick={e => handleNavClick(e, link)}
+                className="nav-link"
                 style={{
+                  position: "relative",
                   display: "block",
-                  color: "#1a237e",
-                  fontWeight: 600,
-                  fontSize: "13.5px",
-                  padding: "8px 12px",
-                  borderRadius: "8px",
+                  color: NAVY,
+                  fontWeight: active === link ? 600 : 500,
+                  fontSize: "15px",
+                  padding: "8px 14px",
+                  borderRadius: "20px",
                   textDecoration: "none",
-                  transition: "background 0.18s, color 0.18s",
                   whiteSpace: "nowrap",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = "#1a237e";
-                  e.currentTarget.style.color = "#fff";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "#1a237e";
                 }}
               >
                 {link}
+                {active === link && (
+                  <svg
+                    key={link}
+                    className="nav-scribble"
+                    viewBox="0 0 100 8"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 5 Q25 1 50 5 T98 4"
+                      fill="none"
+                      stroke={ORANGE}
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      pathLength="100"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+                )}
               </a>
             </li>
           ))}
         </ul>
 
         {/* Desktop Buttons */}
-        <div className="nav-buttons" style={{ display: "flex", gap: "10px", flexShrink: 0 }}>
+        <div className="nav-buttons" style={{ display: "flex", gap: "12px", flexShrink: 0 }}>
           <button
             onClick={onOpenAdmission}
-            style={{
-              background: "linear-gradient(135deg, #e53935, #c62828)",
-              color: "#fff",
-              padding: "10px 20px",
-              borderRadius: "30px",
-              fontWeight: 700,
-              fontSize: "13px",
-              border: "none",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              transition: "opacity 0.2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = "0.88")}
-            onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+            style={{ ...inkBtn, background: NAVY, color: "#fff" }}
+            onMouseEnter={pressIn}
+            onMouseLeave={pressOut}
           >
             Admissions Open
           </button>
           <button
             onClick={() => navigate("/login")}
-            style={{
-              background: "linear-gradient(135deg, #1a237e, #0d47a1)",
-              color: "#fff",
-              padding: "10px 20px",
-              borderRadius: "30px",
-              fontWeight: 700,
-              fontSize: "13px",
-              border: "none",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              transition: "opacity 0.2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = "0.88")}
-            onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+            style={{ ...inkBtn, background: "#fff", color: NAVY }}
+            onMouseEnter={pressIn}
+            onMouseLeave={pressOut}
           >
             Login
           </button>
@@ -235,14 +285,17 @@ export default function Navbar({ onOpenAdmission }) {
         <button
           onClick={() => setMenuOpen(true)}
           className="hamburger"
+          aria-label="Open menu"
           style={{
             display: "none",
-            background: "none",
-            border: "none",
+            background: SUN,
+            border: `3px solid ${INK}`,
+            boxShadow: `0 3px 0 ${INK}`,
+            borderRadius: "12px",
             cursor: "pointer",
-            color: "#1a237e",
-            fontSize: "26px",
-            padding: "4px",
+            color: NAVY,
+            fontSize: "24px",
+            padding: "4px 6px",
             lineHeight: 1,
           }}
         >
@@ -262,22 +315,24 @@ export default function Navbar({ onOpenAdmission }) {
             flexDirection: "column",
             alignItems: "center",
             padding: "32px 24px 40px",
-            fontFamily: "'Segoe UI', system-ui, sans-serif",
+            fontFamily: FONT,
             overflowY: "auto",
           }}
         >
           {/* Close Button */}
           <button
             onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
             style={{
               position: "absolute",
               top: "20px",
               right: "20px",
-              background: "rgba(26,35,126,0.08)",
-              border: "1px solid rgba(26,35,126,0.2)",
-              color: "#1a237e",
-              width: "40px",
-              height: "40px",
+              background: SUN,
+              border: `3px solid ${INK}`,
+              boxShadow: `0 3px 0 ${INK}`,
+              color: NAVY,
+              width: "42px",
+              height: "42px",
               borderRadius: "50%",
               fontSize: "20px",
               cursor: "pointer",
@@ -302,18 +357,19 @@ export default function Navbar({ onOpenAdmission }) {
                 height: "72px",
                 borderRadius: "50%",
                 objectFit: "cover",
-                border: "3px solid rgba(26,35,126,0.2)",
+                background: SUN,
+                border: `4px solid ${INK}`,
+                boxShadow: `0 4px 0 ${SUN}`,
                 display: "block",
                 margin: "0 auto 12px",
               }}
             />
             <div
               style={{
-                color: "#131313",
-                fontFamily: "'Georgia', serif",
+                color: NAVY,
+                fontFamily: FONT,
                 fontWeight: 700,
-                fontSize: "24px",
-                letterSpacing: "0.5px",
+                fontSize: "26px",
                 lineHeight: 1.2,
               }}
             >
@@ -321,10 +377,10 @@ export default function Navbar({ onOpenAdmission }) {
             </div>
             <div
               style={{
-                color: "#FF0000",
-                fontSize: "11px",
-                fontWeight: 700,
-                letterSpacing: "3px",
+                color: ORANGE,
+                fontSize: "12px",
+                fontWeight: 600,
+                letterSpacing: "2px",
                 textTransform: "uppercase",
                 marginTop: "4px",
               }}
@@ -343,25 +399,18 @@ export default function Navbar({ onOpenAdmission }) {
                   setMenuOpen(false);
                   handleNavClick(e, link);
                 }}
+                className="nav-link"
                 style={{
-                  color: "#1a237e",
-                  fontSize: "18px",
-                  fontWeight: 700,
+                  color: NAVY,
+                  fontSize: "19px",
+                  fontWeight: 600,
                   textDecoration: "none",
                   padding: "12px 20px",
-                  borderRadius: "12px",
+                  borderRadius: "24px",
                   width: "100%",
                   textAlign: "center",
-                  transition: "background 0.2s, color 0.2s",
                   boxSizing: "border-box",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = "#1a237e";
-                  e.currentTarget.style.color = "#fff";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "#1a237e";
+                  background: active === link ? SUN : "transparent",
                 }}
               >
                 {link}
@@ -378,21 +427,18 @@ export default function Navbar({ onOpenAdmission }) {
               onOpenAdmission();
             }}
             style={{
-              background: "linear-gradient(135deg, #e53935, #c62828)",
+              ...inkBtn,
+              background: NAVY,
               color: "#fff",
-              padding: "14px 36px",
-              borderRadius: "30px",
-              fontWeight: 700,
-              fontSize: "15px",
-              border: "none",
-              cursor: "pointer",
+              padding: "12px 36px",
+              fontSize: "16px",
               width: "100%",
             }}
           >
             Admissions Open
           </button>
 
-          <div style={{ height: "10px" }} />
+          <div style={{ height: "14px" }} />
 
           {/* Login Button */}
           <button
@@ -401,14 +447,11 @@ export default function Navbar({ onOpenAdmission }) {
               navigate("/login");
             }}
             style={{
-              background: "transparent",
-              color: "#1a237e",
-              padding: "14px 36px",
-              borderRadius: "30px",
-              fontWeight: 700,
-              fontSize: "15px",
-              border: "2px solid #1a237e",
-              cursor: "pointer",
+              ...inkBtn,
+              background: "#fff",
+              color: NAVY,
+              padding: "12px 36px",
+              fontSize: "16px",
               width: "100%",
             }}
           >
@@ -428,16 +471,16 @@ export default function Navbar({ onOpenAdmission }) {
               gap: "20px",
               flexWrap: "wrap",
               paddingTop: "20px",
-              borderTop: "1px solid rgba(26,35,126,0.1)",
+              borderTop: `2px dashed ${INK}`,
               width: "100%",
             }}
           >
             <a
               href="tel:+917903495153"
               style={{
-                color: "#1a237e",
-                fontSize: "13px",
-                fontWeight: 600,
+                color: NAVY,
+                fontSize: "14px",
+                fontWeight: 500,
                 textDecoration: "none",
                 display: "flex",
                 alignItems: "center",
@@ -449,9 +492,9 @@ export default function Navbar({ onOpenAdmission }) {
             <a
               href="tel:+918797288121"
               style={{
-                color: "#1a237e",
-                fontSize: "13px",
-                fontWeight: 600,
+                color: NAVY,
+                fontSize: "14px",
+                fontWeight: 500,
                 textDecoration: "none",
                 display: "flex",
                 alignItems: "center",
@@ -465,6 +508,22 @@ export default function Navbar({ onOpenAdmission }) {
       )}
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        .nav-link { transition: background 0.18s; }
+        .nav-link:hover { background: ${SUN}; box-shadow: inset 0 0 0 2px ${INK}; }
+
+        /* orange crayon underline under the current section, drawn on like the hero title */
+        .nav-scribble {
+          position: absolute; left: 14px; right: 14px; bottom: 1px;
+          width: calc(100% - 28px); height: 8px; pointer-events: none;
+        }
+        .nav-scribble path {
+          stroke-dasharray: 100; stroke-dashoffset: 100;
+          animation: nav-draw 0.5s ease forwards;
+        }
+        @keyframes nav-draw { to { stroke-dashoffset: 0; } }
+
         @media (max-width: 900px) {
           .nav-links   { display: none !important; }
           .nav-buttons { display: none !important; }
@@ -473,6 +532,9 @@ export default function Navbar({ onOpenAdmission }) {
         @media (max-width: 600px) {
           .top-bar { justify-content: center !important; }
           .hide-sm { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nav-scribble path { animation: none; stroke-dashoffset: 0; }
         }
       `}</style>
     </>
