@@ -14,9 +14,10 @@ const links = ["Home", "About", "Gallery", "Testimonials", "Contact"];
 const NAVY   = "#1F2A44";
 const INK    = "#2B2A4C";   // same cartoon outline colour as the hero
 const SUN    = "#FFD84A";   // same yellow as the hero "desk"
-const GREEN  = "#3DBE6B";
 const ORANGE = "#E8571F";   // same accent as "Global Leaders"
 const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
+
+const NAV_H = 72;           // height of the sticky nav bar
 
 // Scalloped bottom edge of the yellow top bar
 const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
@@ -43,7 +44,7 @@ export default function Navbar({ onOpenAdmission }) {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -76,9 +77,23 @@ export default function Navbar({ onOpenAdmission }) {
 
   const handleNavClick = (e, link) => {
     e.preventDefault();
+
+    // The mobile menu locks body scroll; unlock it before scrolling
+    document.body.style.overflow = "";
+
+    setActive(link);
+
+    // Home = the very top of the page (yellow info bar included)
+    if (link === "Home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     const el = document.getElementById(link.toLowerCase());
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Subtract the sticky nav height so the section heading isn't hidden under it
+      const top = el.getBoundingClientRect().top + window.scrollY - NAV_H;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
   };
 
@@ -165,7 +180,7 @@ export default function Navbar({ onOpenAdmission }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          height: "72px",
+          height: `${NAV_H}px`,
           fontFamily: FONT,
         }}
       >
@@ -508,7 +523,6 @@ export default function Navbar({ onOpenAdmission }) {
       )}
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         .nav-link { transition: background 0.18s; }
         .nav-link:hover { background: ${SUN}; box-shadow: inset 0 0 0 2px ${INK}; }

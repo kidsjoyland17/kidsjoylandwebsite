@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
 
@@ -43,6 +44,7 @@ export default function AdminLayout() {
         />
         <main className="flex-1 p-4 md:p-6 overflow-y-auto overflow-x-hidden w-full">
           <Outlet />
+          <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
         </main>
       </div>
       {mobileOpen && (

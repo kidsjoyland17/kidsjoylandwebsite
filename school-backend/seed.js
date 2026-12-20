@@ -1,50 +1,55 @@
 /**
- * seedAdmin.js — Seeds a single admin user
+ * seed.js — Seeds a single admin user
  *
- * Edit the ADMIN object below, then run:  node seedAdmin.js
- * Env: MONGO_URI in .env
+ * Set in .env (never hard-code credentials in source):
+ *   SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD
+ * Then run:  npm run seed
  */
-
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 dotenv.config();
 
 import User from "./src/models/User.model.js";
 
-const ADMIN = {
-  name:     "Biswajit Paul",
-  email:    "kidsjoyland17@gmail.com",
-  password: "biswajit@123",
-};
-
 async function main() {
-  const uri = process.env.MONGO_URI;
-  if (!uri) throw new Error("❌  MONGO_URI is not set. Add it to your .env file.");
+  const { MONGO_URI, SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
+
+  if (!MONGO_URI) throw new Error("MONGO_URI is not set. Add it to your .env file.");
+  if (!SEED_ADMIN_NAME || !SEED_ADMIN_EMAIL || !SEED_ADMIN_PASSWORD)
+    throw new Error("Set SEED_ADMIN_NAME, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env first.");
+  if (SEED_ADMIN_PASSWORD.length < 8)
+    throw new Error("SEED_ADMIN_PASSWORD must be at least 8 characters.");
 
   console.log("Connecting to MongoDB…");
-  await mongoose.connect(uri);
-  console.log("Connected.\n");
+  await mongoose.connect(MONGO_URI);
 
-  const existing = await User.findOne({ email: ADMIN.email });
+  const email = SEED_ADMIN_EMAIL.toLowerCase().trim();
+  const existing = await User.findOne({ email });
+
   if (existing) {
-    console.log(`⚠  Removing existing user "${ADMIN.email}"…`);
-    await User.deleteOne({ email: ADMIN.email });
+    // Update in place (keeps _id so linked data is not orphaned)
+    existing.name = SEED_ADMIN_NAME;
+    existing.password = SEED_ADMIN_PASSWORD; // pre-save hook hashes it
+    existing.role = "admin";
+    existing.isActive = true;
+    await existing.save();
+    console.log(`✅ Admin "${email}" updated.`);
+  } else {
+    await User.create({
+      name: SEED_ADMIN_NAME,
+      email,
+      password: SEED_ADMIN_PASSWORD,
+      role: "admin",
+      isActive: true,
+    });
+    console.log(`✅ Admin "${email}" created.`);
   }
 
-  await User.create({
-    name:     ADMIN.name,
-    email:    ADMIN.email,
-    password: ADMIN.password, // plain text — pre("save") hook hashes it
-    role:     "admin",
-    isActive: true,
-  });
-
-  console.log(`✅  Admin "${ADMIN.name}" created successfully!\n`);
   await mongoose.disconnect();
 }
 
-main().catch((err) => {
-  console.error("\n❌  Seed failed:", err.message);
-  mongoose.disconnect();
+main().catch(async (err) => {
+  console.error("❌ Seed failed:", err.message);
+  await mongoose.disconnect().catch(() => {});
   process.exit(1);
 });

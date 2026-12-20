@@ -1,4 +1,5 @@
 import express from 'express'
+import { publicCache } from '../middleware/cache.middleware.js'
 import {
   getActiveGallery,
   getAllGallery,
@@ -15,7 +16,7 @@ const router = express.Router()
 
 // ── PUBLIC ──────────────────────────────────────────────────────
 // GET /api/gallery?category=sports  (optional category filter)
-router.get('/', getActiveGallery)
+router.get('/', publicCache(), getActiveGallery)
 
 // ── ADMIN ONLY ──────────────────────────────────────────────────
 // GET  /api/admin/gallery/all

@@ -1,11 +1,13 @@
 import FeatureCard from '../models/FeatureCard.model.js'
-import cloudinary from '../config/cloudinary.js'
+import { safeDestroy, cleanupUpload } from '../utils/cloudinaryHelpers.js'
+import { HttpError } from '../utils/helpers.js'
 
 // ── GET /api/about/features — Public: active cards only ────────
 export const getActiveFeatures = async (req, res, next) => {
   try {
     const features = await FeatureCard.find({ isActive: true })
       .sort({ order: 1, createdAt: 1 })
+      .lean()
       .select('title desc imageUrl order')
 
     res.status(200).json({ success: true, features })
@@ -28,20 +30,25 @@ export const getAllFeatures = async (req, res, next) => {
 export const addFeature = async (req, res, next) => {
   try {
     if (!req.file) {
-      res.status(400)
-      throw new Error('Card image is required')
+      throw new HttpError(400, 'Card image is required')
     }
 
     const { title, desc, order, isActive } = req.body
 
-    const feature = await FeatureCard.create({
+    let feature
+    try {
+      feature = await FeatureCard.create({
       title,
       desc,
       imageUrl:           req.file.path,
       cloudinaryPublicId: req.file.filename,
       order:    order    !== undefined ? Number(order) : 0,
       isActive: isActive !== undefined ? isActive === 'true' : true,
-    })
+      })
+    } catch (err) {
+      await cleanupUpload(req.file)
+      throw err
+    }
 
     res.status(201).json({ success: true, message: 'Feature card added', feature })
   } catch (error) {
@@ -54,15 +61,14 @@ export const updateFeature = async (req, res, next) => {
   try {
     const feature = await FeatureCard.findById(req.params.id)
     if (!feature) {
-      res.status(404)
-      throw new Error('Feature card not found')
+      throw new HttpError(404, 'Feature card not found')
     }
 
     const { title, desc, order, isActive } = req.body
 
     // Replace image on Cloudinary if a new one was uploaded
+    const oldPublicId = feature.cloudinaryPublicId
     if (req.file) {
-      await cloudinary.uploader.destroy(feature.cloudinaryPublicId)
       feature.imageUrl           = req.file.path
       feature.cloudinaryPublicId = req.file.filename
     }
@@ -72,7 +78,13 @@ export const updateFeature = async (req, res, next) => {
     if (order    !== undefined) feature.order    = Number(order)
     if (isActive !== undefined) feature.isActive = isActive === 'true'
 
-    await feature.save()
+    try {
+      await feature.save()
+    } catch (err) {
+      await cleanupUpload(req.file)
+      throw err
+    }
+    if (req.file) await safeDestroy(oldPublicId)
     res.status(200).json({ success: true, message: 'Feature card updated', feature })
   } catch (error) {
     next(error)
@@ -84,8 +96,7 @@ export const toggleFeature = async (req, res, next) => {
   try {
     const feature = await FeatureCard.findById(req.params.id)
     if (!feature) {
-      res.status(404)
-      throw new Error('Feature card not found')
+      throw new HttpError(404, 'Feature card not found')
     }
 
     feature.isActive = !feature.isActive
@@ -106,11 +117,10 @@ export const deleteFeature = async (req, res, next) => {
   try {
     const feature = await FeatureCard.findById(req.params.id)
     if (!feature) {
-      res.status(404)
-      throw new Error('Feature card not found')
+      throw new HttpError(404, 'Feature card not found')
     }
 
-    await cloudinary.uploader.destroy(feature.cloudinaryPublicId)
+    await safeDestroy(feature.cloudinaryPublicId)
     await FeatureCard.findByIdAndDelete(req.params.id)
 
     res.status(200).json({ success: true, message: 'Feature card deleted' })

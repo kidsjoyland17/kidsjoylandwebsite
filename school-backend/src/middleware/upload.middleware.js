@@ -35,9 +35,11 @@ const galleryStorage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
     // Organise by category sub-folder: kidsjoyland/gallery/sports, /arts, etc.
-    const category = (req.body.category || "general")
-      .toLowerCase()
-      .replace(/\s+/g, "-");
+    const ALLOWED = ["sports","arts","music","dance","field-trip","classroom","events","cultural","graduation","general"];
+    // NOTE: req.body.category is only available here if the client appends the
+    // "category" field BEFORE the "image" file in the FormData.
+    const raw = String(req.body?.category || "general").toLowerCase().replace(/\s+/g, "-");
+    const category = ALLOWED.includes(raw) ? raw : "general";
 
     return {
       folder: `kidsjoyland/gallery/${category}`,

@@ -1,3 +1,4 @@
+import { HttpError } from '../utils/helpers.js'
 import Testimonial from '../models/Testimonial.model.js'
 
 // ── GET /api/testimonials — Public: active only ────────────────
@@ -5,6 +6,7 @@ export const getActiveTestimonials = async (req, res, next) => {
   try {
     const testimonials = await Testimonial.find({ isActive: true })
       .sort({ order: 1, createdAt: 1 })
+      .lean()
       .select('name role school text rating')
     res.status(200).json({ success: true, testimonials })
   } catch (error) {
@@ -48,8 +50,7 @@ export const updateTestimonial = async (req, res, next) => {
   try {
     const testimonial = await Testimonial.findById(req.params.id)
     if (!testimonial) {
-      res.status(404)
-      throw new Error('Testimonial not found')
+      throw new HttpError(404, 'Testimonial not found')
     }
 
     const { name, role, school, text, rating, order, isActive } = req.body
@@ -74,8 +75,7 @@ export const toggleTestimonial = async (req, res, next) => {
   try {
     const testimonial = await Testimonial.findById(req.params.id)
     if (!testimonial) {
-      res.status(404)
-      throw new Error('Testimonial not found')
+      throw new HttpError(404, 'Testimonial not found')
     }
 
     testimonial.isActive = !testimonial.isActive
@@ -96,8 +96,7 @@ export const deleteTestimonial = async (req, res, next) => {
   try {
     const testimonial = await Testimonial.findById(req.params.id)
     if (!testimonial) {
-      res.status(404)
-      throw new Error('Testimonial not found')
+      throw new HttpError(404, 'Testimonial not found')
     }
 
     await Testimonial.findByIdAndDelete(req.params.id)

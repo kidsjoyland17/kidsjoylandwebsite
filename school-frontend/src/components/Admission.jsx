@@ -45,11 +45,11 @@ function Field({ label, children, full, error }) {
   );
 }
 
-function SuccessModal({ email, onClose }) {
-  // Generated once when the modal mounts (lazy initializer), not recomputed
-  // on every render — Date.now() during render is an impure call and can
-  // make the displayed ID drift if React re-renders this component.
-  const [appId] = useState(() => Date.now().toString().slice(-8));
+function SuccessModal({ email, applicationId, onClose }) {
+  // Real reference number: the last 8 characters of the application's database id
+  // (the same record the school sees in the admin panel). Falls back to nothing if
+  // the server did not return one.
+  const appId = applicationId ? String(applicationId).slice(-8).toUpperCase() : "";
 
   return (
     <div className="ad-backdrop">
@@ -61,13 +61,15 @@ function SuccessModal({ email, onClose }) {
         <p className="ad-modal-text">Your admission form has been sent successfully.</p>
         {email && (
           <p className="ad-modal-email">
-            Confirmation will be sent to {email}
+            Our team will contact you using {email}
           </p>
         )}
-        <div className="ad-modal-id">
-          <p>Application ID</p>
-          <strong>ADM-{appId}</strong>
-        </div>
+        {appId && (
+          <div className="ad-modal-id">
+            <p>Application ID</p>
+            <strong>ADM-{appId}</strong>
+          </div>
+        )}
         <p className="ad-modal-text" style={{ fontSize: 14 }}>
           Please visit school office with hardcopy documents.<br />
           <strong>Mon – Sat, 9:00 AM – 4:00 PM</strong>
@@ -93,6 +95,7 @@ export default function Admission({ onClose }) {
   const [submitted,      setSubmitted]      = useState(false);
   const [loading,        setLoading]        = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
+  const [submittedId,    setSubmittedId]    = useState("");
   const [form,           setForm]           = useState(emptyForm);
   const [errors,         setErrors]         = useState(emptyErrors);
   const [serverError,    setServerError]    = useState("");
@@ -159,6 +162,7 @@ export default function Admission({ onClose }) {
       }
 
       setSubmittedEmail(form.email);
+      setSubmittedId(data?.data?._id || "");
       setSubmitted(true);
       setForm(emptyForm);
       setErrors(emptyErrors);
@@ -174,7 +178,7 @@ export default function Admission({ onClose }) {
   return (
     <div className="ad-root" style={{ fontFamily: FONT }}>
       {submitted && (
-        <SuccessModal email={submittedEmail} onClose={() => setSubmitted(false)} />
+        <SuccessModal email={submittedEmail} applicationId={submittedId} onClose={() => setSubmitted(false)} />
       )}
 
       <div className="ad-wrap">
@@ -357,7 +361,6 @@ export default function Admission({ onClose }) {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         .ad-root {
           width: 100%; background: ${DESK}; color: ${NAVY};

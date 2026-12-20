@@ -44,7 +44,7 @@ function RouteLoader() {
   return (
     <div style={{
       display: "flex", alignItems: "center", justifyContent: "center",
-      height: "100vh", fontSize: 16, color: "#1a237e",
+      height: "100vh", minHeight: "100dvh", fontSize: 16, color: "#1a237e",
     }}>
       Loading…
     </div>

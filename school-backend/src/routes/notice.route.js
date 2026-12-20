@@ -1,4 +1,5 @@
 import express from "express";
+import { publicCache } from '../middleware/cache.middleware.js'
 import {
   createNotice,
   getAllNotices,
@@ -16,7 +17,7 @@ import { isAdmin, isTeacher } from "../middleware/role.middleware.js";
 const router = express.Router();
 
 // Public route — no auth needed, used by landing page notice ticker
-router.get("/public", getPublicNotices);
+router.get("/public", publicCache(), getPublicNotices);
 
 router
   .route("/")

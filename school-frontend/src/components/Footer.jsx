@@ -22,8 +22,8 @@ const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
 const quickLinks = [
   { label: "Home",       href: "#home" },
   { label: "About",      href: "#about" },
-  { label: "Programs",   href: "#programs" },
-  { label: "Admissions", href: "#admissions" },
+  { label: "Programs",   href: "#about" },
+  { label: "Admissions", href: "#contact" },
   { label: "Gallery",    href: "#gallery" },
   { label: "Contact",    href: "#contact" },
 ];
@@ -116,7 +116,7 @@ export default function Footer() {
           <ul className="ft-list">
             {programs.map(item => (
               <li key={item}>
-                <a href="#" className="ft-link">
+                <a href="#about" className="ft-link">
                   <RiArrowRightSLine style={{ fontSize: "18px", flexShrink: 0 }} />
                   {item}
                 </a>
@@ -162,7 +162,6 @@ export default function Footer() {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         .ft-root {
           position: relative; overflow: hidden; color: #fff;

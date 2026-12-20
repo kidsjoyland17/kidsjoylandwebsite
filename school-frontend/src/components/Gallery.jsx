@@ -350,7 +350,6 @@ export default function Gallery() {
 
       {/* ── Styles ───────────────────────────────────────────── */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         /* ── Section ─────────────────────────────────── */
         .gallery-section {

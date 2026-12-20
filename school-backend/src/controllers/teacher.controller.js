@@ -3,6 +3,12 @@ import Student from "../models/Student.model.js";
 import Attendance from "../models/Attendance.model.js";
 import User from "../models/User.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { istDayRange, istMonthStart } from "../utils/helpers.js";
+
+// Teacher with NO assigned classes must see NO students (an empty filter would match everyone)
+const classFilterFor = (teacher) => ({
+  class: { $in: (teacher?.assignedClasses || []).map(a => a.className) },
+});
 
 // ─── GET /api/teacher/profile ────────────────────────────────────────────────
 export const getProfile = async (req, res) => {
@@ -11,7 +17,7 @@ export const getProfile = async (req, res) => {
 
     if (!teacher) {
       return sendSuccess(res, {
-        user: { name: req.user.name, email: req.user.email },
+        user: await User.findById(req.user.id).select("name email").lean(),
         phone: null,
         subject: null,
         qualification: null,
@@ -33,7 +39,7 @@ export const getProfile = async (req, res) => {
       },
     }, "Profile fetched");
   } catch (err) {
-    return sendError(res, err.message, 500);
+    return sendError(res, "Something went wrong. Please try again.", 500);
   }
 };
 
@@ -70,7 +76,7 @@ export const updateProfile = async (req, res) => {
       },
     }, "Profile updated successfully");
   } catch (err) {
-    return sendError(res, err.message, 500);
+    return sendError(res, "Something went wrong. Please try again.", 500);
   }
 };
 
@@ -83,7 +89,7 @@ export const getMyClasses = async (req, res) => {
     const classes = teacher?.assignedClasses?.map(a => a.className) || [];
     return sendSuccess(res, [...new Set(classes)].sort(), "Classes fetched");
   } catch (err) {
-    return sendError(res, err.message, 500);
+    return sendError(res, "Something went wrong. Please try again.", 500);
   }
 };
 
@@ -93,16 +99,11 @@ export const getDashboard = async (req, res) => {
     const teacher = await Teacher.findOne({ user: req.user.id });
 
     // ✅ B-07: was teacher.assignedClass (singular); now uses assignedClasses array
-    const classFilter = teacher?.assignedClasses?.length
-      ? { class: { $in: teacher.assignedClasses.map(a => a.className) } }
-      : {};
+    const classFilter = classFilterFor(teacher);
 
     const totalStudents = await Student.countDocuments(classFilter);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const { start: today, end: tomorrow } = istDayRange();
 
     const todayRecords = await Attendance.find({
       date: { $gte: today, $lt: tomorrow },
@@ -112,7 +113,7 @@ export const getDashboard = async (req, res) => {
     const presentToday = todayRecords.filter(r => r.status === "Present").length;
     const absentToday  = todayRecords.filter(r => r.status === "Absent").length;
 
-    const monthStart   = new Date(today.getFullYear(), today.getMonth(), 1);
+    const monthStart   = istMonthStart();
     const monthRecords = await Attendance.find({
       date: { $gte: monthStart, $lt: tomorrow },
       ...classFilter,
@@ -132,7 +133,7 @@ export const getDashboard = async (req, res) => {
       attendanceRate,
     }, "Dashboard data fetched");
   } catch (err) {
-    return sendError(res, err.message, 500);
+    return sendError(res, "Something went wrong. Please try again.", 500);
   }
 };
 
@@ -142,19 +143,18 @@ export const getMyStudents = async (req, res) => {
     const teacher = await Teacher.findOne({ user: req.user.id });
 
     // ✅ B-07: was teacher.assignedClass (singular); now uses assignedClasses array
-    const classFilter = req.query.class
-      ? { class: req.query.class }
-      : teacher?.assignedClasses?.length
-        ? { class: { $in: teacher.assignedClasses.map(a => a.className) } }
-        : {};
+    const assigned = (teacher?.assignedClasses || []).map(a => a.className);
+    const requested = typeof req.query.class === "string" ? req.query.class : null;
+
+    // A teacher may only list classes they are assigned to (admins are blocked from these routes)
+    if (requested && !assigned.includes(requested))
+      return sendError(res, "You are not assigned to this class.", 403);
+
+    const classFilter = requested ? { class: requested } : classFilterFor(teacher);
 
     const students = await Student.find(classFilter).lean();
     return sendSuccess(res, students, "Students fetched");
   } catch (err) {
-    return sendError(res, err.message, 500);
+    return sendError(res, "Something went wrong. Please try again.", 500);
   }
 };
-
-
-
-

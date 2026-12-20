@@ -67,7 +67,11 @@ export default function AdminAttendance() {
   const [markedAt, setMarkedAt]           = useState({});
   const [loading, setLoading]             = useState(true);
   const [saving, setSaving]               = useState(false);
-  const [date, setDate]                   = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate]                   = useState(() => {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // local date, not UTC
+  });
   const [saved, setSaved]                 = useState(false);
 
   // ── Fetch available classes ──────────────────────────────────────────

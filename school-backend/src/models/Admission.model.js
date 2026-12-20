@@ -28,4 +28,7 @@ const admissionSchema = new mongoose.Schema({
   notes: { type: String, default: "" },
 }, { timestamps: true });
 
+admissionSchema.index({ parentEmail: 1, applyingFor: 1 });
+admissionSchema.index({ status: 1, createdAt: -1 });
+
 export default mongoose.model("Admission", admissionSchema);

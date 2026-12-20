@@ -1,4 +1,5 @@
 import express from 'express'
+import { publicCache } from '../middleware/cache.middleware.js'
 import {
   getActiveTestimonials,
   getAllTestimonials,
@@ -13,7 +14,7 @@ import { isAdmin } from '../middleware/role.middleware.js'
 const router = express.Router()
 
 // ✅ PUBLIC
-router.get('/', getActiveTestimonials)
+router.get('/', publicCache(), getActiveTestimonials)
 
 // 🔒 ADMIN ONLY
 router.get('/all',           protect, isAdmin, getAllTestimonials)

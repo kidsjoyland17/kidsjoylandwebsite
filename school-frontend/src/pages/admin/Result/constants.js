@@ -1,7 +1,5 @@
 // ─── constants.js ─────────────────────────────────────────────────────────────
 
-export const SKILL_MAX = { read: 10, recitation: 15, spelling: 10, writing: 15 };
-
 export const GRADE_SCALE = [
   { min: 90, max: 100, grade: "A+" },
   { min: 80, max: 89,  grade: "A"  },
@@ -22,10 +20,6 @@ export const inputCls =
   "w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl " +
   "focus:outline-none focus:border-blue-400 focus:bg-white transition-colors " +
   "placeholder:text-slate-400 text-slate-700";
-
-export const markInputCls =
-  "w-16 px-2 py-1 text-center text-sm bg-white border border-slate-200 rounded-lg " +
-  "focus:outline-none focus:border-blue-400 transition-colors text-slate-700";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

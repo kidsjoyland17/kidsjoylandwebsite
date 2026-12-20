@@ -1,22 +1,21 @@
 import { Router } from "express";
 import { protect } from "../middleware/auth.middleware.js";
-// ✅ B-05: import role guards — needed to protect /profile/:id
-import { isAdmin, isTeacher } from "../middleware/role.middleware.js";
+import { isStudent, isTeacher } from "../middleware/role.middleware.js";
 import { getProfile, getMyAttendance } from "../controllers/student.controller.js";
 
 const router = Router();
-router.use(protect);
+router.use(protect, isStudent);
 
-// Own profile — any authenticated student (or admin/teacher) can hit this
+// Own profile — logged-in student (staff have no Student record of their own)
 router.get("/profile", getProfile);
 
-// ✅ B-05: /profile/:id had NO role check. Any logged-in user (including
-//    another student) could pass any Student ObjectId and read another
-//    student's full profile (phone, address, parent details).
-//    Fixed: only admins or teachers can look up a student by ID.
-router.get("/profile/:id", isAdmin || isTeacher, getProfile);
+// Look up ANY student by id — staff only (admin / teacher).
+// (previously `isAdmin || isTeacher`, which JS evaluates to just `isAdmin`)
+router.get("/profile/:id", isTeacher, getProfile);
 
-router.get("/attendance/:studentId", getMyAttendance);
+// Own attendance (student) — the controller ignores any id when the caller is a student
 router.get("/attendance", getMyAttendance);
+// Attendance of a specific student — staff only
+router.get("/attendance/:studentId", isTeacher, getMyAttendance);
 
 export default router;

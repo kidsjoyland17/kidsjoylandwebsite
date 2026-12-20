@@ -82,12 +82,12 @@ export default function About() {
             </h2>
 
             <p className="ab-p">
-              Orchids International School is a premier educational institution committed to delivering
+              Kid's Joyland Smart English School is a premier educational institution committed to delivering
               a balanced curriculum that fosters intellectual curiosity, emotional intelligence, and
               social responsibility.
             </p>
             <p className="ab-p">
-              Our unique pedagogy — "The Orchids Way" — combines traditional academic rigour with
+              Our unique pedagogy — "The Kid's Joyland Way" — combines traditional academic rigour with
               modern pedagogical practices to create a learning experience that is engaging, inclusive,
               and future-ready.
             </p>
@@ -223,7 +223,6 @@ export default function About() {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         .ab-section {
           position: relative; overflow: hidden;

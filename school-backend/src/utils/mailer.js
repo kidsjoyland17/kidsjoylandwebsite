@@ -8,10 +8,17 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-transporter.verify((err) => {
-  if (err) console.error("❌ Mailer config error:", err.message);
-  else     console.log("✅ Mailer ready");
+// Verified lazily-in-background so a slow/blocked SMTP never delays server start
+setImmediate(() => {
+  transporter.verify((err) => {
+    if (err) console.error("❌ Mailer config error:", err.message);
+    else     console.log("✅ Mailer ready");
+  });
 });
+
+// HTML-escape user-supplied values placed inside the email template
+const esc = (v = "") =>
+  String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export const sendResetOTPEmail = async (to, name, otp) => {
   await transporter.sendMail({
@@ -30,7 +37,7 @@ export const sendResetOTPEmail = async (to, name, otp) => {
         </div>
 
         <div style="padding:32px">
-          <p style="color:#334155;margin:0 0 8px">Hi <strong>${name}</strong>,</p>
+          <p style="color:#334155;margin:0 0 8px">Hi <strong>${esc(name)}</strong>,</p>
           <p style="color:#64748b;margin:0 0 24px;line-height:1.6">
             We received a request to reset your password.
             Use the OTP below — it expires in <strong>10 minutes</strong>.

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Result  from "../models/Result.model.js";
 import Student from "../models/Student.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { escapeRegex, str } from "../utils/helpers.js";
 
 import { DEFAULT_SUBJECTS } from "../constants/classSubjects.js";
 
@@ -15,7 +16,9 @@ const STUDENT_POPULATE =
 // ── POST /api/admin/results  →  Create or update result ─────────────────────
 export const upsertResult = async (req, res, next) => {
   try {
-    const { studentId, session, ...rest } = req.body;
+    const { studentId: bodyStudentId, session: bodySession, ...rest } = req.body;
+    const studentId = str(bodyStudentId);
+    const session = str(bodySession);
 
     if (!studentId || !session)
       return sendError(res, "studentId and session are required", 400);
@@ -104,12 +107,12 @@ export const getAllResults = async (req, res, next) => {
     const { session, className, search, page = 1, limit = 20 } = req.query;
 
     const filter = {};
-    if (session)   filter.session   = session;
-    if (className) filter.className = className;
-    if (search)    filter.studentName = { $regex: search, $options: "i" };
+    if (session)   filter.session   = str(session);
+    if (className) filter.className = str(className);
+    if (search)    filter.studentName = { $regex: escapeRegex(str(search)), $options: "i" };
 
-    const pageNum  = Math.max(1, Number(page));
-    const limitNum = Math.min(100, Math.max(1, Number(limit)));
+    const pageNum  = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
 
     const [total, records] = await Promise.all([
       Result.countDocuments(filter),
@@ -164,7 +167,7 @@ export const getResultByStudent = async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.studentId))
       return sendError(res, "Invalid studentId", 400);
 
-    const { session } = req.query;
+    const session = str(req.query.session);
     const filter = { student: req.params.studentId };
     if (session) filter.session = session;
 

@@ -1,16 +1,20 @@
 import Gallery from '../models/Gallery.model.js'
-import cloudinary from '../config/cloudinary.js'
+import { safeDestroy, cleanupUpload } from '../utils/cloudinaryHelpers.js'
+import { HttpError } from '../utils/helpers.js'
 
 // ── GET /api/gallery — Public: fetch all active images ────────────
+const CATEGORIES = ['sports','arts','music','dance','field-trip','classroom','events','cultural','graduation','general']
+
 export const getActiveGallery = async (req, res, next) => {
   try {
-    const { category } = req.query
+    const category = typeof req.query.category === 'string' ? req.query.category : ''
 
     const filter = { isActive: true }
     if (category && category !== 'all') filter.category = category
 
     const images = await Gallery.find(filter)
       .sort({ order: 1, createdAt: -1 })
+      .lean()
       .select('title description imageUrl category order takenAt')
 
     res.status(200).json({ success: true, images })
@@ -22,7 +26,7 @@ export const getActiveGallery = async (req, res, next) => {
 // ── GET /api/admin/gallery/all — Admin: fetch all images ──────────
 export const getAllGallery = async (req, res, next) => {
   try {
-    const { category } = req.query
+    const category = typeof req.query.category === 'string' ? req.query.category : ''
 
     const filter = {}
     if (category && category !== 'all') filter.category = category
@@ -39,18 +43,23 @@ export const getAllGallery = async (req, res, next) => {
 export const addGalleryImage = async (req, res, next) => {
   try {
     if (!req.file) {
-      res.status(400)
-      throw new Error('Gallery image is required')
+      throw new HttpError(400, 'Gallery image is required')
     }
 
     const { title, description, category, order, isActive, takenAt } = req.body
 
     if (!title || !title.trim()) {
-      res.status(400)
-      throw new Error('Title is required')
+      await cleanupUpload(req.file)
+      throw new HttpError(400, 'Title is required')
+    }
+    if (category && !CATEGORIES.includes(category)) {
+      await cleanupUpload(req.file)
+      throw new HttpError(400, 'Invalid category')
     }
 
-    const image = await Gallery.create({
+    let image
+    try {
+      image = await Gallery.create({
       title: title.trim(),
       description: description ? description.trim() : '',
       imageUrl: req.file.path,
@@ -59,7 +68,11 @@ export const addGalleryImage = async (req, res, next) => {
       order: order !== undefined ? Number(order) : 0,
       isActive: isActive !== undefined ? isActive === 'true' : true,
       takenAt: takenAt ? new Date(takenAt) : null,
-    })
+      })
+    } catch (err) {
+      await cleanupUpload(req.file)
+      throw err
+    }
 
     res.status(201).json({
       success: true,
@@ -76,27 +89,36 @@ export const updateGalleryImage = async (req, res, next) => {
   try {
     const image = await Gallery.findById(req.params.id)
     if (!image) {
-      res.status(404)
-      throw new Error('Gallery image not found')
+      throw new HttpError(404, 'Gallery image not found')
     }
 
     const { title, description, category, order, isActive, takenAt } = req.body
 
     // If a new image was uploaded, delete the old one from Cloudinary
+    const oldPublicId = image.cloudinaryPublicId
     if (req.file) {
-      await cloudinary.uploader.destroy(image.cloudinaryPublicId)
       image.imageUrl = req.file.path
       image.cloudinaryPublicId = req.file.filename
     }
+    if (category !== undefined && !CATEGORIES.includes(category)) {
+      await cleanupUpload(req.file)
+      throw new HttpError(400, 'Invalid category')
+    }
 
-    if (title !== undefined)       image.title       = title.trim()
-    if (description !== undefined) image.description = description.trim()
+    if (title !== undefined)       image.title       = String(title).trim()
+    if (description !== undefined) image.description = String(description).trim()
     if (category !== undefined)    image.category    = category
     if (order !== undefined)       image.order       = Number(order)
     if (isActive !== undefined)    image.isActive    = isActive === 'true'
     if (takenAt !== undefined)     image.takenAt     = takenAt ? new Date(takenAt) : null
 
-    await image.save()
+    try {
+      await image.save()
+    } catch (err) {
+      await cleanupUpload(req.file)
+      throw err
+    }
+    if (req.file) await safeDestroy(oldPublicId)
 
     res.status(200).json({
       success: true,
@@ -113,8 +135,7 @@ export const toggleGalleryActive = async (req, res, next) => {
   try {
     const image = await Gallery.findById(req.params.id)
     if (!image) {
-      res.status(404)
-      throw new Error('Gallery image not found')
+      throw new HttpError(404, 'Gallery image not found')
     }
 
     image.isActive = !image.isActive
@@ -135,12 +156,11 @@ export const deleteGalleryImage = async (req, res, next) => {
   try {
     const image = await Gallery.findById(req.params.id)
     if (!image) {
-      res.status(404)
-      throw new Error('Gallery image not found')
+      throw new HttpError(404, 'Gallery image not found')
     }
 
     // Remove from Cloudinary first
-    await cloudinary.uploader.destroy(image.cloudinaryPublicId)
+    await safeDestroy(image.cloudinaryPublicId)
     await Gallery.findByIdAndDelete(req.params.id)
 
     res.status(200).json({

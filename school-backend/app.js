@@ -2,13 +2,16 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
+import compression from "compression";
 
 import authRoutes from "./src/routes/auth.routes.js";
 import adminRoutes from "./src/routes/admin.routes.js";
 import teacherRoutes from "./src/routes/teacher.routes.js";
 import studentRoutes from "./src/routes/student.routes.js";
 import { errorMiddleware } from "./src/middleware/error.middleware.js";
-import { loginLimiter, contactLimiter, generalLimiter } from "./src/middleware/rateLimiter.middleware.js";
+import { loginLimiter, contactLimiter, admissionLimiter, generalLimiter } from "./src/middleware/rateLimiter.middleware.js";
+import { sanitize } from "./src/middleware/sanitize.middleware.js";
+import { requireAllowedOrigin } from "./src/middleware/origin.middleware.js";
 import admissionRoutes from "./src/routes/admission.routes.js";
 import messageRoutes from "./src/routes/message.routes.js";
 import bannerRoutes from "./src/routes/banner.routes.js";
@@ -20,6 +23,14 @@ import resultRoutes from "./src/routes/result.routes.js";
 import aboutRoutes from './src/routes/about.routes.js'
 import testimonialRoutes from './src/routes/testimonial.routes.js'
 const app = express();
+
+// Behind a reverse proxy (Render/Railway/Vercel/Nginx) req.ip would otherwise be the proxy's IP,
+// making every visitor share ONE rate-limit bucket.
+if (process.env.TRUST_PROXY) {
+  const v = process.env.TRUST_PROXY;
+  app.set("trust proxy", /^\d+$/.test(v) ? Number(v) : v === "true" ? 1 : v);
+}
+app.disable("x-powered-by");
 
 // ── Security headers ─────────────────────────────────────────────
 app.use(helmet({
@@ -47,14 +58,18 @@ app.use(cors({
 }));
 // ────────────────────────────────────────────────────────────────
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(compression()); // gzip/brotli-friendly smaller JSON responses
+app.use(requireAllowedOrigin(allowedOrigins)); // CSRF guard for cookie auth
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());
+app.use(sanitize); // strip $operators / dotted keys from user input
 
 // ── Rate limiting ────────────────────────────────────────────────
 app.use("/api",            generalLimiter);
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/messages",   contactLimiter);
+app.use("/api/admission",  admissionLimiter);
 // ────────────────────────────────────────────────────────────────
 
 app.use("/api/auth",          authRoutes);

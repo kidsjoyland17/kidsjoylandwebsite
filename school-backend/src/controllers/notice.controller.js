@@ -1,5 +1,6 @@
 import Notice from "../models/Notice.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { escapeRegex, str } from "../utils/helpers.js";
 
 // ─── Get Public Notices (no auth) ─────────────
 // Used by the landing page ticker — visible to everyone.
@@ -47,7 +48,8 @@ export const createNotice = async (req, res, next) => {
 // ─── Get All Notices ───────────────────────────
 export const getAllNotices = async (req, res, next) => {
   try {
-    const { targetClass, search } = req.query;
+    const targetClass = str(req.query.targetClass);
+    const search = str(req.query.search);
     const filter = {};
 
     if (targetClass && targetClass !== "All Classes") {
@@ -55,15 +57,17 @@ export const getAllNotices = async (req, res, next) => {
     }
 
     if (search) {
+      const rx = escapeRegex(search);
       filter.$or = [
-        { title:   { $regex: search, $options: "i" } },
-        { message: { $regex: search, $options: "i" } },
+        { title:   { $regex: rx, $options: "i" } },
+        { message: { $regex: rx, $options: "i" } },
       ];
     }
 
     const notices = await Notice.find(filter)
       .populate("createdBy", "name email")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(500);
 
     // ✅ B-20: was res.status(200).json({ success, count, data }) inline
     return sendSuccess(res, notices);

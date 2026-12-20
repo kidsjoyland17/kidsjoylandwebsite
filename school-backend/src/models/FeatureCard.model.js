@@ -31,5 +31,7 @@ const featureCardSchema = new mongoose.Schema({
   },
 }, { timestamps: true })
 
+featureCardSchema.index({ isActive: 1, order: 1, createdAt: 1 })
+
 const FeatureCard = mongoose.model('FeatureCard', featureCardSchema)
 export default FeatureCard

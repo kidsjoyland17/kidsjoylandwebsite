@@ -2,6 +2,13 @@ import Timetable from "../models/Timetable.model.js";
 import Teacher   from "../models/Teacher.model.js";
 // ✅ B-19: import shared utils instead of local ok/err helpers
 import { sendSuccess, sendError } from "../utils/response.js";
+import mongoose from "mongoose";
+import { str } from "../utils/helpers.js";
+import { CLASS_LIST } from "../constants/classes.js";
+
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+// Teachers only ever see published timetables; admins see drafts too
+const visibility = (req) => (req.user?.role === "admin" ? {} : { status: "published" });
 
 /* ── default periods ──────────────────────────────────────── */
 const DEFAULT_SLOTS = [
@@ -22,9 +29,9 @@ const DEFAULT_SLOTS = [
 export const getTimetable = async (req, res, next) => {
   try {
     const { class: cls, day } = req.query;
-    const filter = {};
-    if (cls) filter.class = cls;
-    if (day) filter.day   = day;
+    const filter = { ...visibility(req) };
+    if (cls) filter.class = str(cls);
+    if (day) filter.day   = str(day);
 
     const timetables = await Timetable.find(filter)
       .populate({ path: "slots.teacher", populate: { path: "user", select: "name" } })
@@ -42,7 +49,7 @@ export const getTimetableByClassDay = async (req, res, next) => {
   try {
     const { class: cls, day } = req.params;
 
-    let tt = await Timetable.findOne({ class: cls, day })
+    let tt = await Timetable.findOne({ class: cls, day, ...visibility(req) })
       .populate({ path: "slots.teacher", populate: { path: "user", select: "name" } })
       .lean();
 
@@ -62,9 +69,25 @@ export const upsertTimetable = async (req, res, next) => {
     const { class: cls, day, slots, status } = req.body;
 
     if (!cls || !day)
-      return sendError(res, "class and day are required"); // ✅ B-19
+      return sendError(res, "class and day are required", 400);
+    if (!CLASS_LIST.includes(cls))
+      return sendError(res, "Invalid class", 400);
+    if (!DAYS.includes(day))
+      return sendError(res, "Invalid day", 400);
     if (!Array.isArray(slots) || slots.length === 0)
-      return sendError(res, "slots array is required");    // ✅ B-19
+      return sendError(res, "slots array is required", 400);
+    if (slots.length > 20)
+      return sendError(res, "Too many slots", 400);
+    for (const s of slots) {
+      if (!s || typeof s.startTime !== "string" || typeof s.endTime !== "string")
+        return sendError(res, "Every slot needs startTime and endTime", 400);
+      if (s.endTime <= s.startTime)
+        return sendError(res, `Period ${s.period}: end time must be after start time`, 400);
+      if (s.teacher && !mongoose.isValidObjectId(s.teacher?._id || s.teacher))
+        return sendError(res, "Invalid teacher id in slots", 400);
+    }
+    if (status && !["draft", "published"].includes(status))
+      return sendError(res, "status must be draft or published", 400);
 
     const teacherIds = slots
       .filter((s) => s.teacher && s.type === "class")
@@ -130,7 +153,7 @@ export const updateStatus = async (req, res, next) => {
     const { status }          = req.body;
 
     if (!["draft", "published"].includes(status))
-      return sendError(res, "status must be draft or published"); // ✅ B-19
+      return sendError(res, "status must be draft or published", 400);
 
     const tt = await Timetable.findOneAndUpdate(
       { class: cls, day },
@@ -163,7 +186,7 @@ export const copyDay = async (req, res, next) => {
     const { class: cls, day } = req.params;
     const { targetDay }       = req.body;
 
-    if (!targetDay) return sendError(res, "targetDay is required"); // ✅ B-19
+    if (!targetDay) return sendError(res, "targetDay is required", 400);
 
     const source = await Timetable.findOne({ class: cls, day }).lean();
     if (!source) return sendError(res, "Source timetable not found", 404); // ✅ B-19
@@ -184,6 +207,15 @@ export const copyDay = async (req, res, next) => {
 export const getTeacherTimetable = async (req, res, next) => {
   try {
     const { teacherId } = req.params;
+    if (!mongoose.isValidObjectId(teacherId))
+      return sendError(res, "Invalid teacher id", 400);
+
+    // A teacher may only view their OWN timetable
+    if (req.user.role === "teacher") {
+      const mine = await Teacher.findOne({ user: req.user.id }).select("_id").lean();
+      if (!mine || String(mine._id) !== String(teacherId))
+        return sendError(res, "You can only view your own timetable.", 403);
+    }
 
     const timetables = await Timetable.find({
       "slots.teacher": teacherId,

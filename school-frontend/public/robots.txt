@@ -1,6 +1,108 @@
+# Kid's Joyland Smart English School
+# Public pages are open to search engines and AI answer engines.
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
 
-Sitemap: https://www.kidsjoyland.com/sitemap.xml
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://www.kidsjoyland.in/sitemap.xml

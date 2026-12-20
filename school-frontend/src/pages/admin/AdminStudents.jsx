@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { useStudents } from "@/hooks/useStudents";
 import api from "@/lib/api";
 import {
@@ -411,10 +411,10 @@ export default function AdminStudents() {
               <PageBtn onClick={() => setPage(1)} disabled={page === 1}>«</PageBtn>
               <PageBtn onClick={() => setPage((p) => p - 1)} disabled={page === 1}>‹</PageBtn>
               {pages.map((p, i, arr) => (
-                <React.Fragment key={p}>
+                <Fragment key={p}>
                   {i > 0 && arr[i - 1] !== p - 1 && <span className="text-xs text-slate-300 px-1">…</span>}
                   <PageBtn active={p === page} onClick={() => setPage(p)}>{p}</PageBtn>
-                </React.Fragment>
+                </Fragment>
               ))}
               <PageBtn onClick={() => setPage((p) => p + 1)} disabled={page === totalPages}>›</PageBtn>
               <PageBtn onClick={() => setPage(totalPages)} disabled={page === totalPages}>»</PageBtn>

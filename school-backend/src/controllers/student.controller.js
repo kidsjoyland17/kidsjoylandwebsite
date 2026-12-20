@@ -1,19 +1,18 @@
+import mongoose from "mongoose";
 import Student from "../models/Student.model.js";
 import Attendance from "../models/Attendance.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
-// ── GET /api/student/profile ─────────────────────────────────────
+// ── GET /api/student/profile  |  /api/student/profile/:id (staff) ──
 export const getProfile = async (req, res, next) => {
   try {
-    // ✅ Bug #9 fixed — JWT has req.user.id (User._id), not studentId
-    // If an admin passes ?id=... in params we allow that too (admin viewing a student)
     let student;
 
     if (req.params.id) {
-      // Admin / teacher fetching a specific student by their Student _id
+      if (!mongoose.isValidObjectId(req.params.id))
+        return sendError(res, "Invalid student id.", 400);
       student = await Student.findById(req.params.id);
     } else {
-      // Logged-in student fetching their own profile via the user ref
       student = await Student.findOne({ user: req.user.id });
     }
 
@@ -24,29 +23,33 @@ export const getProfile = async (req, res, next) => {
   }
 };
 
-// ── GET /api/student/attendance/:studentId ───────────────────────
+// ── GET /api/student/attendance[/:studentId] ──
 export const getMyAttendance = async (req, res, next) => {
   try {
-    // Allow student to fetch own attendance without knowing their Student _id
-    // If no param, resolve Student _id from the logged-in user
-    let studentId = req.params.studentId;
+    let studentId;
 
-    if (!studentId) {
-      const student = await Student.findOne({ user: req.user.id }).select("_id");
-      if (!student) return sendError(res, "Student record not found.", 404);
-      studentId = student._id;
+    if (req.user.role === "student") {
+      // A student can ONLY ever see their own attendance — ignore any id in the URL
+      const own = await Student.findOne({ user: req.user.id }).select("_id");
+      if (!own) return sendError(res, "Student record not found.", 404);
+      studentId = own._id;
+    } else {
+      studentId = req.params.studentId;
+      if (!studentId) return sendError(res, "studentId is required.", 400);
+      if (!mongoose.isValidObjectId(studentId))
+        return sendError(res, "Invalid student id.", 400);
     }
 
     const records = await Attendance.find({ student: studentId })
       .sort({ date: -1 })
-      .limit(60);
+      .limit(60)
+      .lean();
 
     const total   = records.length;
-    const present = records.filter(r => r.status === "Present").length;
-    const absent  = records.filter(r => r.status === "Absent").length;
-    const late    = records.filter(r => r.status === "Late").length;
+    const present = records.filter((r) => r.status === "Present").length;
+    const absent  = records.filter((r) => r.status === "Absent").length;
 
-    sendSuccess(res, { records, summary: { total, present, absent, late } });
+    sendSuccess(res, { records, summary: { total, present, absent } });
   } catch (err) {
     next(err);
   }

@@ -1,5 +1,6 @@
 import ClassSubject from '../models/ClassSubject.model.js';
 import { getDefaultSubjects } from '../constants/classSubjects.js';
+import mongoose from "mongoose";
 import Student from "../models/Student.model.js";
 import Teacher from "../models/Teacher.model.js";
 import User from "../models/User.model.js";
@@ -7,7 +8,16 @@ import Admission from "../models/Admission.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import Message from "../models/Message.model.js";
 import Attendance from "../models/Attendance.model.js";
+import Timetable from "../models/Timetable.model.js";
+import Result from "../models/Result.model.js";
 import { CLASS_LIST } from "../constants/classes.js";
+import { escapeRegex, pick, toInt, istDayRange, str } from "../utils/helpers.js";
+
+const STUDENT_FIELDS = [
+  "name", "class", "section", "rollNo", "gender", "dob",
+  "fatherName", "motherName", "fatherPhone", "motherPhone",
+  "admissionNo", "aadharNo", "parentName", "parentPhone", "address", "photo",
+];
 /* ─── Dashboard ──────────────────────────────────────────── */
 export const getDashboard = async (req, res, next) => {
   try {
@@ -29,16 +39,20 @@ export const getDashboard = async (req, res, next) => {
 export const getAllStudents = async (req, res, next) => {
   try {
     const { class: cls, section, search, page = 1, limit = 100 } = req.query;
-    const pageNum = Number(page);
-    const limitNum = Number(limit);
+    const pageNum = toInt(page, 1, 1, 100000);
+    const limitNum = toInt(limit, 100, 1, 500);
     const filter = {};
 
-    if (cls) filter.class = cls;
-    if (section) filter.section = section;           // ← NEW: section filter
-    if (search) filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { parentName: { $regex: search, $options: "i" } },
-    ];
+    if (cls) filter.class = str(cls);
+    if (section) filter.section = str(section);
+    if (search) {
+      const rx = escapeRegex(str(search));
+      filter.$or = [
+        { name: { $regex: rx, $options: "i" } },
+        { parentName: { $regex: rx, $options: "i" } },
+        { fatherName: { $regex: rx, $options: "i" } },
+      ];
+    }
 
     const [students, totalCount] = await Promise.all([
       Student.find(filter)
@@ -60,7 +74,7 @@ export const getAllStudents = async (req, res, next) => {
 
 export const createStudent = async (req, res, next) => {
   try {
-    const student = await Student.create(req.body);
+    const student = await Student.create(pick(req.body, STUDENT_FIELDS));
     sendSuccess(res, student, "Student created successfully", 201);
   } catch (err) { next(err); }
 };
@@ -68,7 +82,7 @@ export const createStudent = async (req, res, next) => {
 export const updateStudent = async (req, res, next) => {
   try {
     const student = await Student.findByIdAndUpdate(
-      req.params.id, req.body, { new: true, runValidators: true }
+      req.params.id, pick(req.body, STUDENT_FIELDS), { new: true, runValidators: true }
     );
     if (!student) return sendError(res, "Student not found", 404);
     sendSuccess(res, student, "Student updated");
@@ -79,6 +93,13 @@ export const deleteStudent = async (req, res, next) => {
   try {
     const student = await Student.findByIdAndDelete(req.params.id);
     if (!student) return sendError(res, "Student not found", 404);
+
+    // Clean up everything that pointed at this student (no orphans)
+    await Promise.all([
+      Attendance.deleteMany({ student: student._id }),
+      Result.deleteMany({ student: student._id }),
+      student.user ? User.findByIdAndDelete(student.user) : null,
+    ]);
     sendSuccess(res, null, "Student deleted");
   } catch (err) { next(err); }
 };
@@ -125,8 +146,12 @@ export const bulkAssignSection = async (req, res, next) => {
     if (!Array.isArray(studentIds) || studentIds.length === 0)
       return sendError(res, "studentIds must be a non-empty array", 400);
 
+    const validIds = studentIds.filter((id) => mongoose.isValidObjectId(id));
+    if (validIds.length === 0)
+      return sendError(res, "No valid student ids supplied", 400);
+
     const result = await Student.updateMany(
-      { _id: { $in: studentIds } },
+      { _id: { $in: validIds } },
       { $set: { section } }
     );
 
@@ -181,11 +206,18 @@ export const createTeacher = async (req, res, next) => {
     if (!name || !email || !password)
       return sendError(res, "Name, email and password are required", 400);
 
-    const exists = await User.findOne({ email });
-    if (exists) return sendError(res, "Email already registered", 400);
+    const cleanEmail = str(email).toLowerCase();
+    const exists = await User.findOne({ email: cleanEmail });
+    if (exists) return sendError(res, "Email already registered", 409);
 
-    const user = await User.create({ name, email, password, role: "teacher" });
-    const teacher = await Teacher.create({ user: user._id, phone, subject, qualification, experience, address });
+    const user = await User.create({ name: str(name), email: cleanEmail, password: String(password), role: "teacher" });
+    let teacher;
+    try {
+      teacher = await Teacher.create({ user: user._id, phone, subject, qualification, experience, address });
+    } catch (e) {
+      await User.findByIdAndDelete(user._id); // don't leave a login with no teacher profile
+      throw e;
+    }
     const populated = await teacher.populate("user", "-password");
     sendSuccess(res, populated, "Teacher created successfully", 201);
   } catch (err) { next(err); }
@@ -198,9 +230,9 @@ export const updateTeacher = async (req, res, next) => {
     const teacher = await Teacher.findById(req.params.id).populate("user");
     if (!teacher) return sendError(res, "Teacher not found", 404);
 
-    if (name) teacher.user.name = name;
-    if (email) teacher.user.email = email;
-    if (password) teacher.user.password = password;
+    if (name) teacher.user.name = str(name);
+    if (email) teacher.user.email = str(email).toLowerCase();
+    if (password) teacher.user.password = String(password);
     await teacher.user.save();
 
     if (phone !== undefined) teacher.phone = phone;
@@ -220,6 +252,11 @@ export const deleteTeacher = async (req, res, next) => {
     const teacher = await Teacher.findById(req.params.id);
     if (!teacher) return sendError(res, "Teacher not found", 404);
     await User.findByIdAndDelete(teacher.user);
+    await Timetable.updateMany(
+      { "slots.teacher": teacher._id },
+      { $set: { "slots.$[s].teacher": null } },
+      { arrayFilters: [{ "s.teacher": teacher._id }] }
+    );
     await teacher.deleteOne();
     sendSuccess(res, null, "Teacher deleted");
   } catch (err) { next(err); }
@@ -228,19 +265,27 @@ export const deleteTeacher = async (req, res, next) => {
 /* ─── Admissions ─────────────────────────────────────────── */
 export const getAllAdmissions = async (req, res, next) => {
   try {
-    const { status } = req.query;
-    const filter = status ? { status } : {};
-    const admissions = await Admission.find(filter).sort({ createdAt: -1 }).lean();
+    const { status, search } = req.query;
+    const filter = {};
+    if (status && status !== "All") filter.status = str(status);
+    if (search) {
+      const rx = escapeRegex(str(search));
+      filter.$or = ["childName", "fatherName", "motherName", "parentEmail", "parentPhone"]
+        .map((f) => ({ [f]: { $regex: rx, $options: "i" } }));
+    }
+    const admissions = await Admission.find(filter).sort({ createdAt: -1 }).limit(1000).lean();
     sendSuccess(res, admissions);
   } catch (err) { next(err); }
 };
 
 export const updateAdmissionStatus = async (req, res, next) => {
   try {
-    const { status } = req.body;
+    const { status, notes } = req.body;
     const allowed = ["pending", "approved", "rejected", "waitlisted"];
     if (!allowed.includes(status)) return sendError(res, "Invalid status", 400);
-    const admission = await Admission.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" });
+    const update = { status };
+    if (typeof notes === "string") update.notes = notes.slice(0, 1000);
+    const admission = await Admission.findByIdAndUpdate(req.params.id, update, { returnDocument: "after" });
     if (!admission) return sendError(res, "Admission not found", 404);
     sendSuccess(res, admission, "Status updated");
   } catch (err) { next(err); }
@@ -257,7 +302,7 @@ export const deleteAdmission = async (req, res, next) => {
 /* ─── Messages ───────────────────────────────────────────── */
 export const getAllMessages = async (req, res, next) => {
   try {
-    const messages = await Message.find().sort({ createdAt: -1 }).lean();
+    const messages = await Message.find().sort({ createdAt: -1 }).limit(1000).lean();
     sendSuccess(res, messages);
   } catch (err) { next(err); }
 };
@@ -339,6 +384,10 @@ export const assignTeacherToClass = async (req, res, next) => {
 
     if (!teacherId || !subject)
       return sendError(res, "teacherId and subject are required", 400);
+    if (!CLASS_LIST.includes(className))
+      return sendError(res, "Invalid class name", 400);
+    if (!mongoose.isValidObjectId(teacherId))
+      return sendError(res, "Invalid teacherId", 400);
 
     const teacher = await Teacher.findById(teacherId);
     if (!teacher) return sendError(res, "Teacher not found", 404);
@@ -395,9 +444,6 @@ export const getClassStudents = async (req, res, next) => {
     sendSuccess(res, students);
   } catch (err) { next(err); }
 };
-
-// ── Legacy shim ───────────────────────────────────────────────────────────────
-export const assignClassToTeacher = assignTeacherToClass;
 
 /* ─── Class Subjects ──────────────────────────────────────────────────────── */
 export const getClassSubjects = async (req, res, next) => {
@@ -478,15 +524,16 @@ export const getAdminAttendance = async (req, res, next) => {
     const { date, class: cls } = req.query;
     const query = {};
 
-    if (cls) query.class = cls;
+    if (cls) query.class = str(cls);
     if (date) {
-      const start = new Date(date); start.setHours(0, 0, 0, 0);
-      const end = new Date(date); end.setHours(23, 59, 59, 999);
-      query.date = { $gte: start, $lte: end };
+      const range = istDayRange(str(date));
+      if (!range) return sendError(res, "Invalid date", 400);
+      query.date = { $gte: range.start, $lt: range.end };
     }
 
     const records = await Attendance.find(query)
       .populate("student", "name class")
+      .limit(5000)
       .lean();
 
     sendSuccess(res, records, "Attendance fetched");
@@ -499,35 +546,49 @@ export const markAdminAttendance = async (req, res, next) => {
 
     if (!date || !Array.isArray(records) || records.length === 0)
       return sendError(res, "Date and records array are required", 400);
+    if (records.length > 1000)
+      return sendError(res, "Too many records in one request", 400);
 
-    const start = new Date(date); start.setHours(0, 0, 0, 0);
-    const end = new Date(date); end.setHours(23, 59, 59, 999);
+    const range = istDayRange(str(date));
+    if (!range) return sendError(res, "Invalid date", 400);
+    const { start, end } = range;
 
-    const studentIds = records.map(r => r.student);
-    const students = await Student.find({ _id: { $in: studentIds } })
+    const VALID_STATUS = ["Present", "Absent"];
+    const clean = records.filter(
+      (r) => r && mongoose.isValidObjectId(r.student) && VALID_STATUS.includes(r.status)
+    );
+    if (clean.length === 0)
+      return sendError(res, "No valid attendance records (need student id + Present/Absent)", 400);
+
+    const students = await Student.find({ _id: { $in: clean.map((r) => r.student) } })
       .select("_id class").lean();
 
     const classMap = {};
-    students.forEach(s => { classMap[s._id.toString()] = s.class; });
+    students.forEach((s) => { classMap[s._id.toString()] = s.class; });
 
-    const upsertOps = records.map(({ student, status }) => ({
-      updateOne: {
-        filter: { student, date: { $gte: start, $lte: end } },
-        update: {
-          $set: {
-            student,
-            status,
-            date: start,
-            teacher: req.user.id,
-            class: classMap[student] || "",
+    const upsertOps = clean
+      .filter((r) => classMap[String(r.student)] !== undefined) // skip unknown students
+      .map(({ student, status }) => ({
+        updateOne: {
+          filter: { student, date: { $gte: start, $lt: end } },
+          update: {
+            $set: {
+              student,
+              status,
+              date: start,
+              teacher: req.user.id,
+              class: classMap[String(student)] || "",
+            },
           },
+          upsert: true,
         },
-        upsert: true,
-      },
-    }));
+      }));
+
+    if (upsertOps.length === 0)
+      return sendError(res, "None of the students exist", 404);
 
     await Attendance.bulkWrite(upsertOps);
-    sendSuccess(res, null, "Attendance saved successfully");
+    sendSuccess(res, { saved: upsertOps.length }, "Attendance saved successfully");
   } catch (err) { next(err); }
 };
 

@@ -7,8 +7,10 @@ const messageSchema = new mongoose.Schema({
   phone:   { type: String, default: "" },
   grade:   { type: String, default: "" },
   subject: { type: String, default: "" },
-  message: { type: String, default: "" },
+  message: { type: String, default: "", maxlength: 2000 },
   read:    { type: Boolean, default: false },
 }, { timestamps: true });
+
+messageSchema.index({ read: 1, createdAt: -1 });
 
 export default mongoose.model("Message", messageSchema);

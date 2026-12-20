@@ -107,7 +107,6 @@ export default function NoticeTicker() {
         />
 
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
           @keyframes noticescroll {
             0%   { transform: translateX(0); }

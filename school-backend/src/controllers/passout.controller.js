@@ -3,6 +3,7 @@ import Passout from "../models/Passout.model.js";
 import Attendance from "../models/Attendance.model.js";
 import User from "../models/User.model.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import { escapeRegex, str } from "../utils/helpers.js";
 
 // ── POST /api/admin/passout/:studentId ──────────────────────────────────────
 /**
@@ -101,19 +102,20 @@ export const getAllPassouts = async (req, res, next) => {
     } = req.query;
 
     const filter = {};
-    if (year) filter.passoutYear = Number(year);
-    if (finalClass) filter.finalClass = finalClass;
-    if (reason) filter.reason = reason;
+    if (year && !Number.isNaN(Number(year))) filter.passoutYear = Number(year);
+    if (finalClass) filter.finalClass = str(finalClass);
+    if (reason) filter.reason = str(reason);
     if (search) {
+      const rx = escapeRegex(str(search));
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { parentName: { $regex: search, $options: "i" } },
-        { rollNo: { $regex: search, $options: "i" } },
+        { name: { $regex: rx, $options: "i" } },
+        { parentName: { $regex: rx, $options: "i" } },
+        { rollNo: { $regex: rx, $options: "i" } },
       ];
     }
 
-    const pageNum = Math.max(1, Number(page));
-    const limitNum = Math.min(100, Math.max(1, Number(limit)));
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
 
     const [total, records] = await Promise.all([
       Passout.countDocuments(filter),

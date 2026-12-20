@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useId } from "react";
 import { RiArrowRightLine, RiCompassDiscoverLine } from "react-icons/ri";
-import api from "@/lib/api";
 
 const stats = [
   { number: "500+", label: "Happy Students" },
@@ -9,9 +8,9 @@ const stats = [
   { number: "5+",   label: "Awards Won" },
 ];
 
-const DEFAULT_TITLE     = "Nurturing Tomorrow's";
-const DEFAULT_HIGHLIGHT = "Global Leaders";
-const DEFAULT_SUBTITLE  = "A world-class education that blends academic brilliance with holistic development, shaping confident, compassionate, and curious minds.";
+const TITLE     = "Nurturing Tomorrow's";
+const HIGHLIGHT = "Global Leaders";
+const SUBTITLE  = "A world-class education that blends academic brilliance with holistic development, shaping confident, compassionate, and curious minds.";
 
 const NAVY   = "#1F2A44";
 const INK    = "#2B2A4C"; // cartoon outline colour
@@ -415,67 +414,9 @@ function KidsRight() {
 }
 
 /* ─── Hero ───────────────────────────────────────────────────────────── */
+// Fully static: no API call, no banners, no slider. Local and production
+// always render exactly the same thing.
 export default function Hero() {
-  const [banners, setBanners]     = useState([]);
-  const [current, setCurrent]     = useState(0);
-  const [animating, setAnimating] = useState(false);
-  const [loading, setLoading]     = useState(true);
-
-  useEffect(() => {
-    api.get("/banners")
-      .then(({ data }) => {
-        const active = (data.banners || []).sort((a, b) => a.order - b.order);
-        setBanners(active);
-      })
-      .catch(err => console.error("BANNER ERROR:", err))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    if (banners.length <= 1) return;
-    const timer = setInterval(() => {
-      setAnimating(true);
-      setTimeout(() => {
-        setCurrent(c => (c + 1) % banners.length);
-        setAnimating(false);
-      }, 400);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [banners]);
-
-  const goTo = (i) => {
-    if (i === current) return;
-    setAnimating(true);
-    setTimeout(() => { setCurrent(i); setAnimating(false); }, 400);
-  };
-
-  if (loading) {
-    return (
-      <section id="home">
-        <div className="eh-loading" style={{
-          background: DESK,
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          <div style={{
-            width: 48, height: 48, borderRadius: "50%",
-            border: "3px solid rgba(31,42,68,0.15)",
-            borderTopColor: NAVY,
-            animation: "spin 0.8s linear infinite",
-          }} />
-          <style>{`
-            @keyframes spin { to { transform: rotate(360deg); } }
-            .eh-loading { min-height: max(600px, calc(100vh - 300px)); }
-          `}</style>
-        </div>
-      </section>
-    );
-  }
-
-  // If no banners exist, the hero still renders with the default text
-  const banner        = banners[current] || {};
-  const titleText     = banner.title?.trim()     || DEFAULT_TITLE;
-  const highlightText = banner.highlight?.trim() || DEFAULT_HIGHLIGHT;
-
   const btnBase = {
     display: "inline-flex", alignItems: "center", gap: 8,
     padding: "10px 24px", borderRadius: 50,
@@ -504,73 +445,45 @@ export default function Hero() {
         </div>
 
         {/* Copy */}
-        <div className="eh-copy" style={{
-          opacity: animating ? 0 : 1,
-          transform: animating ? "translateY(20px)" : "translateY(0)",
-          transition: "opacity 0.4s ease, transform 0.4s ease",
-        }}>
-          <div key={current}>
-            {banner.label && <div className="eh-tag">{banner.label}</div>}
+        <div className="eh-copy">
+          {/* Title: written by a pencil */}
+          <h1 className="eh-title">
+            <span className="eh-wr">
+              <span className="eh-rv eh-rv1"><DistortText text={TITLE} /></span>
+              <Pencil className="eh-pn eh-pn1" />
+            </span>
+            <br />
+            <span className="eh-wr">
+              <span className="eh-rv eh-rv2"><DistortText text={HIGHLIGHT} color={ORANGE} /></span>
+              <Pencil className="eh-pn eh-pn2" />
+              <svg className="eh-ul-svg" viewBox="0 0 260 14" preserveAspectRatio="none" aria-hidden="true">
+                <path className="eh-ul" d="M2 8 Q40 2 70 8 T140 7 T200 8 T258 5"
+                  fill="none" stroke={ORANGE} strokeWidth="4" strokeLinecap="round" pathLength="220" />
+              </svg>
+            </span>
+          </h1>
 
-            {/* Title: written by a pencil */}
-            <h1 className="eh-title">
-              <span className="eh-wr">
-                <span className="eh-rv eh-rv1"><DistortText text={titleText} /></span>
-                <Pencil className="eh-pn eh-pn1" />
-              </span>
-              <br />
-              <span className="eh-wr">
-                <span className="eh-rv eh-rv2"><DistortText text={highlightText} color={ORANGE} /></span>
-                <Pencil className="eh-pn eh-pn2" />
-                <svg className="eh-ul-svg" viewBox="0 0 260 14" preserveAspectRatio="none" aria-hidden="true">
-                  <path className="eh-ul" d="M2 8 Q40 2 70 8 T140 7 T200 8 T258 5"
-                    fill="none" stroke={ORANGE} strokeWidth="4" strokeLinecap="round" pathLength="220" />
-                </svg>
-              </span>
-            </h1>
+          <p className="eh-sub">{SUBTITLE}</p>
 
-            <p className="eh-sub">{DEFAULT_SUBTITLE}</p>
-
-            {/* CTA Buttons */}
-            <div className="eh-cta">
-              <a href="#about"
-                style={{ ...btnBase, background: NAVY, color: "#fff" }}
-                onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
-                onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-              >
-                <RiCompassDiscoverLine style={{ fontSize: "18px" }} />
-                Discover More
-              </a>
-              <a href="#contact"
-                style={{ ...btnBase, background: "#fff", color: NAVY }}
-                onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
-                onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-              >
-                Apply Now
-                <RiArrowRightLine style={{ fontSize: "18px" }} />
-              </a>
-            </div>
+          {/* CTA Buttons */}
+          <div className="eh-cta">
+            <a href="#about"
+              style={{ ...btnBase, background: NAVY, color: "#fff" }}
+              onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
+              onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
+            >
+              <RiCompassDiscoverLine style={{ fontSize: "18px" }} />
+              Discover More
+            </a>
+            <a href="#contact"
+              style={{ ...btnBase, background: "#fff", color: NAVY }}
+              onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
+              onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
+            >
+              Apply Now
+              <RiArrowRightLine style={{ fontSize: "18px" }} />
+            </a>
           </div>
-
-          {/* Slide indicators */}
-          {banners.length > 1 && (
-            <div className="eh-dots">
-              {banners.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => goTo(i)}
-                  aria-label={`Show slide ${i + 1}`}
-                  style={{
-                    width: i === current ? 32 : 10, height: 10,
-                    borderRadius: 5,
-                    background: i === current ? NAVY : "rgba(31,42,68,0.3)",
-                    border: "none", cursor: "pointer",
-                    transition: "all 0.3s ease", padding: 0,
-                  }}
-                />
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Stats as sticky notes */}
@@ -599,9 +512,6 @@ export default function Hero() {
       <KidsRight />
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
-
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ---------- layout ---------- */
         .eh-hero {
@@ -640,11 +550,6 @@ export default function Hero() {
 
         /* ---------- copy ---------- */
         .eh-copy { position: relative; z-index: 6; min-width: 0; }
-        .eh-tag {
-          display: inline-block; background: ${GREEN}; color: #fff;
-          font-size: 15px; font-weight: 600; padding: 4px 16px; border-radius: 16px;
-          transform: rotate(-2deg); margin-bottom: 14px;
-        }
         .eh-title {
           font-family: ${FONT}; font-weight: 700; color: ${NAVY};
           font-size: clamp(26px, min(4.4vw, 6vh), 56px); line-height: 1.25; margin: 0;
@@ -666,7 +571,6 @@ export default function Hero() {
           color: ${NAVY}; max-width: 600px; margin: 22px 0 30px;
         }
         .eh-cta { display: flex; gap: 14px; flex-wrap: wrap; }
-        .eh-dots { display: flex; gap: 10px; margin-top: 26px; }
 
         /* ---------- sticky-note stats ---------- */
         .eh-notes {

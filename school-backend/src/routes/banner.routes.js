@@ -1,4 +1,5 @@
 import express from 'express'
+import { publicCache } from '../middleware/cache.middleware.js'
 import {
   getActiveBanners,
   getAllBanners, addBanner, updateBanner,
@@ -11,7 +12,7 @@ import { uploadBannerImage } from '../middleware/upload.middleware.js'
 const router = express.Router()
 
 // ✅ PUBLIC
-router.get('/', getActiveBanners)
+router.get('/', publicCache(), getActiveBanners)
 
 // 🔒 ADMIN ONLY
 router.get('/all', protect, isAdmin, getAllBanners)

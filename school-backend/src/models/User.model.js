@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
     // ── Forgot password fields ──
     passwordResetOTP:         { type: String },   // bcrypt-hashed OTP
     passwordResetOTPExpiry:   { type: Date },
+    passwordResetAttempts:    { type: Number, default: 0 },   // wrong-OTP counter (brute-force guard)
     passwordResetToken:       { type: String },   // sha256-hashed token (issued after OTP verified)
     passwordResetTokenExpiry: { type: Date },
   },

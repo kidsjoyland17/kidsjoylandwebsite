@@ -8,6 +8,7 @@ import {
   RiSendPlaneLine,
   RiCheckLine,
 } from "react-icons/ri";
+import { toast } from "react-toastify";
 import api from "@/lib/api";
 
 // Same palette as Hero / Navbar / About / Gallery / Footer
@@ -59,7 +60,7 @@ export default function Contact() {
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 4000);
     } catch {
-      alert("Something went wrong. Please try again later.");
+      toast.error("Something went wrong. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -174,17 +175,17 @@ export default function Contact() {
                 </h3>
                 <form onSubmit={handleSubmit}>
                   <div className="ct-field">
-                    <label>Full Name *</label>
-                    <input ref={nameRef} type="text" placeholder="Your full name" required className="ct-input" />
+                    <label htmlFor="ct-name">Full Name *</label>
+                    <input id="ct-name" name="name" autoComplete="name" ref={nameRef} type="text" placeholder="Your full name" required className="ct-input" />
                   </div>
                   <div className="ct-field">
-                    <label>Email Address *</label>
-                    <input ref={emailRef} type="email" placeholder="your@email.com" required className="ct-input" />
+                    <label htmlFor="ct-email">Email Address *</label>
+                    <input id="ct-email" name="email" autoComplete="email" ref={emailRef} type="email" placeholder="your@email.com" required className="ct-input" />
                   </div>
                   <div className="ct-field">
-                    <label>Phone Number</label>
+                    <label htmlFor="ct-phone">Phone Number</label>
                     <input
-                      ref={phoneRef}
+                      id="ct-phone" ref={phoneRef}
                       type="tel"
                       placeholder="98765 43210"
                       maxLength={10}
@@ -196,8 +197,8 @@ export default function Contact() {
                     />
                   </div>
                   <div className="ct-field">
-                    <label>Admission For Grade</label>
-                    <select ref={gradeRef} defaultValue="" className="ct-input ct-select">
+                    <label htmlFor="ct-grade">Admission For Grade</label>
+                    <select id="ct-grade" ref={gradeRef} defaultValue="" className="ct-input ct-select">
                       <option value="">Select Grade</option>
                       {["Nursery / KG", "Grade 1–3", "Grade 4–6", "Grade 7–9", "Grade 10"].map(g => (
                         <option key={g} value={g}>{g}</option>
@@ -205,9 +206,9 @@ export default function Contact() {
                     </select>
                   </div>
                   <div className="ct-field" style={{ marginBottom: 26 }}>
-                    <label>Message</label>
+                    <label htmlFor="ct-message">Message</label>
                     <textarea
-                      ref={messageRef}
+                      id="ct-message" ref={messageRef}
                       placeholder="Any specific questions or requirements..."
                       rows={4}
                       className="ct-input"
@@ -230,7 +231,6 @@ export default function Contact() {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
         .ct-section {
           position: relative; overflow: hidden;

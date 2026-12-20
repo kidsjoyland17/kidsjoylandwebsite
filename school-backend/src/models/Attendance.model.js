@@ -14,4 +14,6 @@ const attendanceSchema = new mongoose.Schema(
 // Prevent duplicate attendance for same student on same date
 attendanceSchema.index({ student: 1, date: 1 }, { unique: true });
 
+attendanceSchema.index({ class: 1, date: 1 });
+
 export default mongoose.model("Attendance", attendanceSchema);

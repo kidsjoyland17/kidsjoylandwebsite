@@ -44,16 +44,6 @@ export const ADMIN_NAV = [
   { key: "testimonials", label: "Testimonials", path: ROUTES.ADMIN_TESTIMONIALS }, // ← ADD
 ];
 
-export const TEACHER_NAV = [
-
-  { key: "dashboard", label: "Dashboard", path: ROUTES.TEACHER_DASHBOARD },
-  { key: "timetable", label: "Timetable", path: ROUTES.TEACHER_TIMETABLE },
-  { key: "notices", label: "Notices", path: ROUTES.TEACHER_NOTICES },
-  { key: "profile", label: "My Profile", path: ROUTES.TEACHER_PROFILE },
-  { key: "classes", label: "My Classes", path: ROUTES.TEACHER_CLASSES },
-
-];
-
 export const CLASSES = [
   "Pre-Nursery",
   "Nursery", "LKG", "UKG",

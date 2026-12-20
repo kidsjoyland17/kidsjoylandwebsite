@@ -1,4 +1,5 @@
 import express from 'express'
+import { publicCache } from '../middleware/cache.middleware.js'
 import {
   getActiveFeatures,
   getAllFeatures,
@@ -14,7 +15,7 @@ import { uploadBannerImage } from '../middleware/upload.middleware.js'  // reuse
 const router = express.Router()
 
 // ✅ PUBLIC
-router.get('/features',           getActiveFeatures)
+router.get('/features', publicCache(), getActiveFeatures)
 
 // 🔒 ADMIN ONLY
 router.get('/features/all',              protect, isAdmin, getAllFeatures)
