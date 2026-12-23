@@ -4,6 +4,7 @@ import {
   Eye, EyeOff, LayoutGrid
 } from 'lucide-react'
 import api from '@/lib/api'
+import { clearPublicCache } from '@/lib/publicCache'
 import toast from 'react-hot-toast'
 
 // ─── Add / Edit Modal ─────────────────────────────────────────
@@ -47,6 +48,7 @@ function FeatureCardModal({ card, totalCards, onClose, onSaved }) {
         })
         toast.success('Feature card added')
       }
+      clearPublicCache('about_features')
       onSaved()
       onClose()
     } catch (err) {
@@ -232,6 +234,7 @@ export default function ManageAbout() {
       setCards(prev =>
         prev.map(c => c._id === card._id ? { ...c, isActive: !c.isActive } : c)
       )
+      clearPublicCache('about_features')
       toast.success(`Card ${card.isActive ? 'deactivated' : 'activated'}`)
     } catch {
       toast.error('Failed to toggle card')
@@ -243,6 +246,7 @@ export default function ManageAbout() {
     try {
       await api.delete(`/about/features/${id}`)
       setCards(prev => prev.filter(c => c._id !== id))
+      clearPublicCache('about_features')
       toast.success('Feature card deleted')
     } catch {
       toast.error('Failed to delete card')

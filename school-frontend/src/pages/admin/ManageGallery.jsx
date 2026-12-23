@@ -5,6 +5,7 @@ import {
   PartyPopper, Globe, GraduationCap, Camera, Grid2x2
 } from 'lucide-react'
 import api from '@/lib/api'
+import { clearPublicCachePrefix } from '@/lib/publicCache'
 import toast from 'react-hot-toast'
 
 const CATEGORIES = [
@@ -109,6 +110,7 @@ export default function ManageGallery() {
         })
         toast.success('Image added to gallery')
       }
+      clearPublicCachePrefix('gallery_')
       closeModal()
       fetchImages()
     } catch (err) {
@@ -124,6 +126,7 @@ export default function ManageGallery() {
       setImages(prev => prev.map(i =>
         i._id === img._id ? { ...i, isActive: !i.isActive } : i
       ))
+      clearPublicCachePrefix('gallery_')
       toast.success(`Image ${img.isActive ? 'hidden' : 'shown'} in gallery`)
     } catch {
       toast.error('Failed to update visibility')
@@ -135,6 +138,7 @@ export default function ManageGallery() {
     try {
       await api.delete(`/gallery/${id}`)
       setImages(prev => prev.filter(i => i._id !== id))
+      clearPublicCachePrefix('gallery_')
       toast.success('Image deleted')
     } catch {
       toast.error('Failed to delete image')

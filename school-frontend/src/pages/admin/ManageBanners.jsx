@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { Upload, Trash2, Eye, EyeOff, Plus, X, Pencil, ImageIcon } from 'lucide-react'
 import api from '@/lib/api'
+import { clearPublicCache } from '@/lib/publicCache'
+import { optimizeImage } from '@/lib/cloudinary'
 import toast from 'react-hot-toast'
 
 export default function ManageBanners() {
@@ -86,6 +88,7 @@ export default function ManageBanners() {
         })
         toast.success('Banner added')
       }
+      clearPublicCache('banners')
       closeModal()
       fetchBanners()
     } catch (err) {
@@ -101,6 +104,7 @@ export default function ManageBanners() {
       setBanners(prev => prev.map(b =>
         b._id === banner._id ? { ...b, isActive: !b.isActive } : b
       ))
+      clearPublicCache('banners')
       toast.success(`Banner ${banner.isActive ? 'deactivated' : 'activated'}`)
     } catch {
       toast.error('Failed to toggle banner')
@@ -112,6 +116,7 @@ export default function ManageBanners() {
     try {
       await api.delete(`/banners/${id}`)
       setBanners(prev => prev.filter(b => b._id !== id))
+      clearPublicCache('banners')
       toast.success('Banner deleted')
     } catch {
       toast.error('Failed to delete banner')
@@ -179,8 +184,10 @@ export default function ManageBanners() {
               {/* Image */}
               <div className="relative h-40 sm:h-44 bg-gray-100">
                 <img
-                  src={banner.imageUrl}
+                  src={optimizeImage(banner.imageUrl, { width: 480, height: 280 })}
                   alt={banner.label}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
 

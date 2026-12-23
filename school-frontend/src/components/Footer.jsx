@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   RiMailLine,
   RiPhoneLine,
@@ -5,264 +6,224 @@ import {
   RiTimeLine,
   RiArrowRightSLine,
   RiArrowUpLine,
+  RiArrowRightLine,
 } from "react-icons/ri";
 import logo from "../assets/logo.png";
 
-// Same palette as Hero / Navbar / About / Gallery
-const NAVY   = "#1F2A44";
-const INK    = "#2B2A4C";
-const GREEN  = "#3DBE6B";
-const ORANGE = "#E8571F";
-const DESK   = "#FFD84A";
-const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
-
-// Scalloped edge (same shape as the Navbar top bar)
-const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
-
 const quickLinks = [
-  { label: "Home",       href: "#home" },
-  { label: "About",      href: "#about" },
-  { label: "Programs",   href: "#about" },
-  { label: "Admissions", href: "#contact" },
-  { label: "Gallery",    href: "#gallery" },
-  { label: "Contact",    href: "#contact" },
+  { label: "Home", href: "#home" },
+  { label: "About Us", href: "#about" },
+  { label: "Gallery", href: "#gallery" },
+  { label: "Contact", href: "#contact" },
 ];
 
-const programs = ["Play Group", "Nursery", "LKG", "UKG", "Day Care", "Activity Classes"];
+const programs = [
+  "Pre-Nursery & Nursery",
+  "LKG & UKG",
+  "Classes 1 – 5",
+  "Classes 6 – 8",
+  "Classes 9 – 10",
+];
 
 function FooterHeading({ children }) {
   return (
-    <h3 className="ft-heading">
+    <h3 className="font-display text-base font-bold text-white mb-4 pb-2 relative">
       {children}
-      <svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M2 5 Q20 1 40 5 T80 4 T118 4" fill="none" stroke={ORANGE} strokeWidth="3" strokeLinecap="round" />
-      </svg>
+      <span className="absolute left-0 bottom-0 w-9 h-0.5 bg-royal-500 rounded-full" />
     </h3>
   );
 }
 
-export default function Footer() {
+export default function Footer({ onOpenAdmission }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="ft-root" style={{ fontFamily: FONT }}>
+    <footer className="bg-royal-950 text-slate-300">
+      {/* Admissions CTA Band */}
+      <div className="bg-royal-900/90 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              Admissions Open for Nursery to Class 10
+            </h2>
+            <p className="text-sm text-blue-100/85 mt-1">
+              Begin your child&apos;s journey with Kid&apos;s Joyland Smart
+              English School, Jamshedpur.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {onOpenAdmission && (
+              <button
+                type="button"
+                onClick={onOpenAdmission}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-light text-royal-950 font-semibold text-sm transition-colors"
+              >
+                <span>Apply Online</span>
+                <RiArrowRightLine className="text-base" />
+              </button>
+            )}
+            <a
+              href="tel:+917903495153"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/25 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
+            >
+              <RiPhoneLine className="text-accent-light" />
+              <span>+91 79034 95153</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
-      {/* yellow scalloped edge continues from the section above */}
-      <svg className="ft-scallop" aria-hidden="true" viewBox="0 0 1200 22" preserveAspectRatio="none">
-        <path d={SCALLOP} fill={DESK} />
-      </svg>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Brand */}
+          <div className="lg:col-span-4">
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src={logo}
+                alt="Kid's Joyland Smart English School logo"
+                width={48}
+                height={48}
+                loading="lazy"
+                className="w-12 h-12 rounded-full object-cover ring-2 ring-white/20 shrink-0 block"
+              />
+              <div>
+                <h2 className="font-display text-xl font-bold text-white leading-tight">
+                  Kid&apos;s Joyland
+                </h2>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-300 mt-0.5">
+                  Smart English School
+                </p>
+              </div>
+            </div>
 
-      {/* doodles */}
-      <svg className="ft-doodle ft-bob" aria-hidden="true" viewBox="-20 -20 40 40" style={{ left: "3%", top: "64px", width: 30 }}>
-        <polygon points="0,-16 4,-5 16,-5 6,2 10,14 0,7 -10,14 -6,2 -16,-5 -4,-5" fill="none" stroke={DESK} strokeWidth="2.5" strokeLinejoin="round" />
-      </svg>
-      <svg className="ft-doodle ft-bob" aria-hidden="true" viewBox="-20 -34 56 56" style={{ right: "4%", top: "90px", width: 44, animationDelay: "-1.4s" }}>
-        <path d="M0 0 C0 -14 18 -14 18 0 C18 20 -14 20 -14 -2 C-14 -28 28 -28 28 4" fill="none" stroke={GREEN} strokeWidth="3" strokeLinecap="round" />
-      </svg>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
+              A nurturing English-medium school in Jamshedpur focused on
+              academic excellence, creativity, and holistic student development
+              since 2002.
+            </p>
 
-      {/* Main content */}
-      <div className="ft-grid">
-
-        {/* Brand */}
-        <div>
-          <div className="ft-brand">
-            <img
-              src={logo}
-              alt="Kid's Joyland Smart English School logo"
-              width={56}
-              height={56}
-              loading="lazy"
-              className="ft-logo"
-            />
-            <div>
-              <h2 className="ft-name">Kid's Joyland</h2>
-              <p className="ft-sub">Smart English School</p>
+            <div className="mt-5 inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/10">
+              <RiTimeLine className="text-accent-light text-lg shrink-0" />
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Office Hours
+                </div>
+                <div className="text-xs font-medium text-white mt-0.5">
+                  Mon – Sat: 8:00 AM – 7:00 PM
+                </div>
+              </div>
             </div>
           </div>
 
-          <p className="ft-about">
-            A nurturing English-medium school focused on joyful learning,
-            creativity, and holistic early childhood development.
+          {/* Quick Links */}
+          <div className="lg:col-span-2">
+            <FooterHeading>Quick Links</FooterHeading>
+            <ul className="space-y-2.5 text-sm">
+              {quickLinks.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
+                  >
+                    <RiArrowRightSLine className="text-royal-500" />
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
+                >
+                  <RiArrowRightSLine className="text-royal-500" />
+                  <span>Login</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Programs */}
+          <div className="lg:col-span-3">
+            <FooterHeading>Programs</FooterHeading>
+            <ul className="space-y-2.5 text-sm">
+              {programs.map((item) => (
+                <li key={item}>
+                  <a
+                    href="#about"
+                    className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
+                  >
+                    <RiArrowRightSLine className="text-royal-500" />
+                    <span>{item}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div className="lg:col-span-3">
+            <FooterHeading>Contact Us</FooterHeading>
+            <div className="space-y-3.5 text-sm">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
+                  <RiMapPinLine className="text-base" />
+                </div>
+                <span className="text-slate-400 leading-relaxed">
+                  Lal Building, Ghamaria,
+                  <br />
+                  Jamshedpur, Jharkhand
+                </span>
+              </div>
+
+              <a
+                href="tel:+917903495153"
+                className="flex items-center gap-3 text-slate-400 hover:text-white transition-colors"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-blue-300 shrink-0">
+                  <RiPhoneLine className="text-base" />
+                </div>
+                <span>+91 79034 95153</span>
+              </a>
+
+              <a
+                href="tel:+918797288121"
+                className="flex items-center gap-3 text-slate-400 hover:text-white transition-colors"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-blue-300 shrink-0">
+                  <RiPhoneLine className="text-base" />
+                </div>
+                <span>+91 87972 88121</span>
+              </a>
+
+              <a
+                href="mailto:kidsjoyland17@gmail.com"
+                className="flex items-center gap-3 text-slate-400 hover:text-white transition-colors break-all"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-blue-300 shrink-0">
+                  <RiMailLine className="text-base" />
+                </div>
+                <span>kidsjoyland17@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p className="text-center sm:text-left">
+            &copy; {year} Kid&apos;s Joyland Smart English School. All rights
+            reserved.
           </p>
 
-          {/* Office Hours: sticky note */}
-          <div className="ft-note">
-            <div className="ft-note-head">
-              <RiTimeLine style={{ fontSize: "16px", flexShrink: 0 }} />
-              Office Hours
-            </div>
-            <p>Mon – Sat: 8:00 AM – 7:00 PM</p>
-          </div>
-        </div>
-
-        {/* Quick Links */}
-        <div>
-          <FooterHeading>Quick Links</FooterHeading>
-          <ul className="ft-list">
-            {quickLinks.map(item => (
-              <li key={item.label}>
-                <a href={item.href} className="ft-link">
-                  <RiArrowRightSLine style={{ fontSize: "18px", flexShrink: 0 }} />
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Programs */}
-        <div>
-          <FooterHeading>Programs</FooterHeading>
-          <ul className="ft-list">
-            {programs.map(item => (
-              <li key={item}>
-                <a href="#about" className="ft-link">
-                  <RiArrowRightSLine style={{ fontSize: "18px", flexShrink: 0 }} />
-                  {item}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <FooterHeading>Contact Us</FooterHeading>
-
-          <div className="ft-contact">
-            <div className="ft-row">
-              <span className="ft-ic"><RiMapPinLine /></span>
-              <span className="ft-text">
-                Lal Building, Ghamaria,<br />Jamshedpur, Jharkhand
-              </span>
-            </div>
-
-            <a href="tel:+917903495153" className="ft-row ft-hover">
-              <span className="ft-ic"><RiPhoneLine /></span>
-              <span className="ft-text">+91 79034 95153</span>
-            </a>
-            <a href="tel:+918797288121" className="ft-row ft-hover">
-              <span className="ft-ic"><RiPhoneLine /></span>
-              <span className="ft-text">+91 87972 88121</span>
-            </a>
-            <a href="mailto:kidsjoyland17@gmail.com" className="ft-row ft-hover">
-              <span className="ft-ic"><RiMailLine /></span>
-              <span className="ft-text">kidsjoyland17@gmail.com</span>
-            </a>
-          </div>
+          <a
+            href="#home"
+            aria-label="Back to top"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-royal-600 text-white font-medium transition-colors"
+          >
+            <span>Back to Top</span>
+            <RiArrowUpLine className="text-sm" />
+          </a>
         </div>
       </div>
-
-      {/* Bottom bar */}
-      <div className="ft-bottom">
-        <span>© {year} Kid's Joyland Smart English School. All rights reserved.</span>
-        <a href="#home" className="ft-top" aria-label="Back to top">
-          <RiArrowUpLine />
-        </a>
-      </div>
-
-      <style>{`
-
-        .ft-root {
-          position: relative; overflow: hidden; color: #fff;
-          background-color: ${NAVY};
-          background-image: radial-gradient(rgba(255,255,255,0.07) 1.5px, transparent 1.5px);
-          background-size: 26px 26px;
-        }
-        .ft-scallop { position: absolute; top: -1px; left: 0; width: 100%; height: 14px; z-index: 1; }
-        .ft-doodle { position: absolute; pointer-events: none; z-index: 0; }
-        .ft-bob { animation: ft-bob 3.4s ease-in-out infinite; }
-        @keyframes ft-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-
-        .ft-grid {
-          position: relative; z-index: 2;
-          max-width: 1200px; margin: 0 auto; padding: 80px 24px 44px;
-          display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.25fr; gap: 44px;
-        }
-
-        /* brand */
-        .ft-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-        .ft-logo {
-          width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-          background: ${DESK}; border: 3px solid ${DESK}; box-shadow: 0 4px 0 rgba(0,0,0,0.35);
-        }
-        .ft-name { font-family: ${FONT}; font-size: 24px; font-weight: 700; line-height: 1.15; margin: 0; color: #fff; }
-        .ft-sub {
-          color: ${DESK}; font-size: 12px; font-weight: 600; letter-spacing: 1.8px;
-          text-transform: uppercase; margin: 4px 0 0;
-        }
-        .ft-about { font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.78); line-height: 1.75; margin: 0 0 24px; }
-
-        .ft-note {
-          position: relative; display: inline-block; background: #FFF3A3; color: ${INK};
-          padding: 18px 20px 14px; transform: rotate(-2deg);
-          box-shadow: 3px 4px 0 rgba(0,0,0,0.3);
-        }
-        .ft-note::before {
-          content: ""; position: absolute; top: -7px; left: 50%; margin-left: -24px;
-          width: 48px; height: 13px; background: rgba(255,255,255,0.75); border: 1px solid rgba(43,42,76,0.15);
-        }
-        .ft-note-head { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-        .ft-note p { margin: 0; font-size: 15px; font-weight: 500; }
-
-        /* headings */
-        .ft-heading {
-          position: relative; display: inline-block;
-          font-family: ${FONT}; font-size: 20px; font-weight: 700; color: ${DESK};
-          margin: 0 0 24px; padding-bottom: 10px;
-        }
-        .ft-heading svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 8px; }
-
-        /* link lists */
-        .ft-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 11px; }
-        .ft-link {
-          display: inline-flex; align-items: center; gap: 4px;
-          font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.8); text-decoration: none;
-          transition: color 0.2s, transform 0.2s;
-        }
-        .ft-link:hover { color: ${DESK}; transform: translateX(5px); }
-
-        /* contact */
-        .ft-contact { display: flex; flex-direction: column; gap: 14px; }
-        .ft-row { display: flex; align-items: flex-start; gap: 12px; text-decoration: none; }
-        .ft-ic {
-          width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-          background: ${DESK}; color: ${INK}; border: 2.5px solid ${INK}; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
-          display: flex; align-items: center; justify-content: center; font-size: 16px;
-          transition: transform 0.2s;
-        }
-        .ft-text { font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.85); line-height: 1.55; padding-top: 4px; transition: color 0.2s; }
-        .ft-hover:hover .ft-text { color: ${DESK}; }
-        .ft-hover:hover .ft-ic { transform: scale(1.12) rotate(-6deg); }
-
-        /* bottom bar */
-        .ft-bottom {
-          position: relative; z-index: 2;
-          max-width: 1200px; margin: 0 auto; padding: 20px 24px 24px;
-          border-top: 2px dashed rgba(255,216,74,0.45);
-          display: flex; align-items: center; justify-content: space-between; gap: 16px;
-          font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.65);
-        }
-        .ft-top {
-          width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
-          background: ${DESK}; color: ${INK}; border: 3px solid ${INK}; box-shadow: 0 4px 0 rgba(0,0,0,0.4);
-          display: flex; align-items: center; justify-content: center; font-size: 22px; text-decoration: none;
-          transition: transform 0.2s;
-        }
-        .ft-top:hover { transform: translateY(-4px); }
-
-        @media (max-width: 1000px) {
-          .ft-grid { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
-        }
-        @media (max-width: 540px) {
-          .ft-grid { grid-template-columns: 1fr; gap: 36px; padding-top: 72px; }
-          .ft-bottom { flex-direction: column-reverse; text-align: center; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .ft-bob { animation: none; }
-          .ft-link, .ft-ic, .ft-top { transition: none; }
-        }
-      `}</style>
     </footer>
   );
 }

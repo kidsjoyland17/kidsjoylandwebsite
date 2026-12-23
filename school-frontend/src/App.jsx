@@ -42,11 +42,9 @@ const TeacherClasses     = lazy(() => import("@/pages/teacher/TeacherClasses"));
 
 function RouteLoader() {
   return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "center",
-      height: "100vh", minHeight: "100dvh", fontSize: 16, color: "#1a237e",
-    }}>
-      Loading…
+    <div className="flex flex-col items-center justify-center min-h-dvh bg-white gap-3">
+      <div className="w-9 h-9 rounded-full border-2 border-royal-100 border-t-royal-600 animate-spin" />
+      <span className="text-sm font-medium text-royal-900">Loading…</span>
     </div>
   );
 }

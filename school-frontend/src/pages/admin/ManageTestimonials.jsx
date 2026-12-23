@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { MdStar, MdStarOutline } from 'react-icons/md'
 import api from '@/lib/api'
+import { clearPublicCache } from '@/lib/publicCache'
 import toast from 'react-hot-toast'
 
 // ─── Star Rating Picker ───────────────────────────────────────
@@ -67,6 +68,7 @@ function TestimonialModal({ item, totalItems, onClose, onSaved }) {
         await api.post('/testimonials', payload)
         toast.success('Testimonial added')
       }
+      clearPublicCache('testimonials')
       onSaved()
       onClose()
     } catch (err) {
@@ -249,6 +251,7 @@ export default function ManageTestimonials() {
       setItems(prev =>
         prev.map(t => t._id === item._id ? { ...t, isActive: !t.isActive } : t)
       )
+      clearPublicCache('testimonials')
       toast.success(`Testimonial ${item.isActive ? 'deactivated' : 'activated'}`)
     } catch {
       toast.error('Failed to toggle testimonial')
@@ -260,6 +263,7 @@ export default function ManageTestimonials() {
     try {
       await api.delete(`/testimonials/${id}`)
       setItems(prev => prev.filter(t => t._id !== id))
+      clearPublicCache('testimonials')
       toast.success('Testimonial deleted')
     } catch {
       toast.error('Failed to delete testimonial')

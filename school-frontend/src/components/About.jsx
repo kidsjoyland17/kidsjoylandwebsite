@@ -1,411 +1,427 @@
-import { RiCheckLine, RiPlayFill, RiStarFill } from "react-icons/ri";
 import { useState, useEffect } from "react";
+import {
+  RiCheckLine,
+  RiArrowRightLine,
+  RiGalleryLine,
+  RiShieldCheckLine,
+  RiHeartLine,
+  RiTeamLine,
+  RiBookOpenLine,
+  RiSeedlingLine,
+  RiCompass3Line,
+  RiAwardLine,
+  RiEyeLine,
+  RiFlagLine,
+  RiDoubleQuotesL,
+} from "react-icons/ri";
 import api from "@/lib/api";
-import { optimizeImage } from "@/lib/cloudinary";
+import { optimizeImage, buildSrcSet } from "@/lib/cloudinary";
+import { readPublicCache, writePublicCache } from "@/lib/publicCache";
+
+const CAMPUS_PHOTO =
+  "https://res.cloudinary.com/dnubtrt0q/image/upload/v1777394005/20241129_112922_na3eyd.heic";
 
 const highlights = [
-  "Value-Based Education",
-  "Experienced Faculty",
-  "Inclusive Environment",
-  "Parent Partnership",
+  {
+    title: "Value-Based Education",
+    desc: "Integrity, empathy, and respect woven into everyday learning.",
+    icon: RiHeartLine,
+  },
+  {
+    title: "Experienced Faculty",
+    desc: "Dedicated educators mentoring every child with care.",
+    icon: RiShieldCheckLine,
+  },
+  {
+    title: "Inclusive Environment",
+    desc: "A welcoming campus where every talent is encouraged.",
+    icon: RiTeamLine,
+  },
+  {
+    title: "Parent Partnership",
+    desc: "Open communication and active collaboration with families.",
+    icon: RiCheckLine,
+  },
 ];
 
-// Same palette as the Hero / Navbar
-const NAVY   = "#1F2A44";
-const INK    = "#2B2A4C";
-const GREEN  = "#3DBE6B";
-const ORANGE = "#E8571F";
-const DESK   = "#FFD84A";
-const CREAM  = "#FFF8E1";
-const FONT   = "'Fredoka', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif";
+const stages = [
+  {
+    level: "Foundation",
+    grades: "Pre-Nursery – UKG",
+    desc: "Joyful early literacy, numeracy, creative play, and social confidence.",
+    points: [
+      "Phonics & spoken English readiness",
+      "Activity-based numeracy & crafts",
+      "Warm, nurturing classroom care",
+    ],
+    icon: RiSeedlingLine,
+  },
+  {
+    level: "Primary School",
+    grades: "Classes 1 – 5",
+    desc: "Strong fundamentals in English, maths, science, and values.",
+    points: [
+      "Conceptual clarity in core subjects",
+      "Reading habits & creative writing",
+      "Sports, music & stage confidence",
+    ],
+    icon: RiBookOpenLine,
+  },
+  {
+    level: "Middle School",
+    grades: "Classes 6 – 8",
+    desc: "Analytical thinking, project-based discovery, and leadership skills.",
+    points: [
+      "Structured science & math rigor",
+      "Group projects & communication",
+      "Digital literacy & moral guidance",
+    ],
+    icon: RiCompass3Line,
+  },
+  {
+    level: "Secondary School",
+    grades: "Classes 9 – 10",
+    desc: "Focused academic mentorship preparing students for board excellence.",
+    points: [
+      "Regular assessments & feedback",
+      "Exam readiness & doubt clearing",
+      "Career awareness & discipline",
+    ],
+    icon: RiAwardLine,
+  },
+];
 
-const NOTE_BG = ["#FFF3A3", "#FFC9D6", "#BFE8FF", "#C8F2C2"];
+function FeatureCard({ f }) {
+  const [loaded, setLoaded] = useState(false);
 
-// Scalloped edge (same shape as the top bar in the Navbar)
-const SCALLOP = "M0 0 H1200 V4" + "q-25 22-50 0".repeat(24) + "Z";
-
-function MiniKid({ skin, hair, style }) {
   return (
-    <svg viewBox="0 0 32 32" width="30" height="30" style={style} aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill={skin} stroke={INK} strokeWidth="2" />
-      <path d="M4 15 C4 4 28 4 28 15 C24 10 8 10 4 15Z" fill={hair} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="11.5" cy="18" r="1.7" fill={INK} />
-      <circle cx="20.5" cy="18" r="1.7" fill={INK} />
-      <path d="M12 22 Q16 25.5 20 22" stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" />
-    </svg>
+    <article className="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-card hover:shadow-soft hover:border-royal-200 transition-all duration-300 flex flex-col cv-auto">
+      <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-royal-50 to-slate-100">
+        {!loaded && <div className="absolute inset-0 skeleton-shimmer" />}
+        <img
+          src={optimizeImage(f.imageUrl, { width: 560, height: 350 })}
+          srcSet={buildSrcSet(f.imageUrl, [360, 560, 720], 16 / 10)}
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          alt={f.title}
+          width={560}
+          height={350}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
+      <div className="p-6 flex-1 flex flex-col">
+        <h4 className="font-display text-lg font-bold text-royal-950 group-hover:text-royal-700 transition-colors">
+          {f.title}
+        </h4>
+        <p className="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+          {f.desc}
+        </p>
+      </div>
+    </article>
   );
 }
 
-export default function About() {
-  const [features, setFeatures] = useState([]);
+export default function About({ onOpenAdmission }) {
+  const [features, setFeatures] = useState(
+    () => readPublicCache("about_features") || []
+  );
+  const [aboutLoaded, setAboutLoaded] = useState(false);
   const [aboutImgError, setAboutImgError] = useState(false);
 
   useEffect(() => {
-    api.get('/about/features')
-      .then(({ data }) => setFeatures(data.features))
+    api
+      .get("/about/features")
+      .then(({ data }) => {
+        if (Array.isArray(data?.features)) {
+          setFeatures(data.features);
+          writePublicCache("about_features", data.features);
+        }
+      })
       .catch(() => {});
   }, []);
 
   return (
-    <section id="about" className="ab-section" style={{ fontFamily: FONT }}>
+    <section id="about" className="bg-white py-16 sm:py-20 lg:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          {/* Left Photo */}
+          <div className="lg:col-span-6">
+            <div className="relative">
+              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-royal-50 to-slate-100 shadow-elevated aspect-[4/3]">
+                {!aboutLoaded && !aboutImgError && (
+                  <div className="absolute inset-0 skeleton-shimmer" />
+                )}
+                {aboutImgError ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-royal-900 to-royal-700 text-white p-8 text-center">
+                    <span className="font-display text-3xl font-bold text-accent-light">
+                      Est. 2002
+                    </span>
+                    <span className="text-sm text-blue-100 mt-2">
+                      Kid&apos;s Joyland Smart English School
+                    </span>
+                  </div>
+                ) : (
+                  <img
+                    src={optimizeImage(CAMPUS_PHOTO, { width: 800, height: 600 })}
+                    srcSet={buildSrcSet(CAMPUS_PHOTO, [480, 640, 800, 1024], 4 / 3)}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    alt="Kid's Joyland Smart English School campus"
+                    width={800}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={() => setAboutLoaded(true)}
+                    onError={() => setAboutImgError(true)}
+                    className={`w-full h-full object-cover transition-opacity duration-500 ${
+                      aboutLoaded ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                )}
+              </div>
 
-      {/* scalloped yellow edge continues from the hero */}
-      <svg className="ab-scallop" aria-hidden="true" viewBox="0 0 1200 22" preserveAspectRatio="none">
-        <path d={SCALLOP} fill={DESK} />
-      </svg>
-
-      {/* background doodles */}
-      <svg className="ab-doodle ab-bob" aria-hidden="true" viewBox="-20 -20 40 40" style={{ left: "3%", top: "14%", width: 34 }}>
-        <polygon points="0,-16 4,-5 16,-5 6,2 10,14 0,7 -10,14 -6,2 -16,-5 -4,-5" fill="none" stroke={ORANGE} strokeWidth="2.5" strokeLinejoin="round" />
-      </svg>
-      <svg className="ab-doodle ab-bob" aria-hidden="true" viewBox="-20 -34 56 56" style={{ right: "3%", top: "46%", width: 46, animationDelay: "-1.4s" }}>
-        <path d="M0 0 C0 -14 18 -14 18 0 C18 20 -14 20 -14 -2 C-14 -28 28 -28 28 4" fill="none" stroke={GREEN} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-
-      <div className="ab-inner">
-
-        {/* ── Top Grid ─────────────────────────────────── */}
-        <div className="ab-grid">
-
-          {/* Left: Text */}
-          <div className="ab-text">
-            <div className="ab-tag">About Our School</div>
-
-            <h2 className="ab-title">
-              Building Bright Futures<br />
-              <span className="ab-hl">
-                Since 2002
-                <svg viewBox="0 0 260 14" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M2 8 Q40 2 70 8 T140 7 T200 8 T258 5" fill="none" stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />
-                </svg>
-              </span>
-            </h2>
-
-            <p className="ab-p">
-              Kid's Joyland Smart English School is a premier educational institution committed to delivering
-              a balanced curriculum that fosters intellectual curiosity, emotional intelligence, and
-              social responsibility.
-            </p>
-            <p className="ab-p">
-              Our unique pedagogy — "The Kid's Joyland Way" — combines traditional academic rigour with
-              modern pedagogical practices to create a learning experience that is engaging, inclusive,
-              and future-ready.
-            </p>
-
-            <div className="ab-highlights">
-              {highlights.map(item => (
-                <div key={item} className="ab-hi">
-                  <span className="ab-check">
-                    <RiCheckLine />
-                  </span>
-                  {item}
+              {/* Floating Experience Card */}
+              <div className="relative sm:absolute sm:-bottom-5 sm:right-6 mt-4 sm:mt-0 bg-white rounded-xl shadow-elevated border border-slate-100 px-5 py-4 flex items-center gap-3.5 max-w-xs">
+                <div className="w-12 h-12 rounded-xl bg-royal-700 flex items-center justify-center shrink-0 text-white font-display text-lg font-bold">
+                  24+
                 </div>
-              ))}
-            </div>
-
-            <div className="ab-actions">
-              <a href="#contact" className="ab-btn"
-                onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
-                onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-              >
-                Learn More About Us
-              </a>
-              <a href="#gallery" className="ab-tour">
-                <span className="ab-play"><RiPlayFill /></span>
-                Take a School Tour
-              </a>
+                <div>
+                  <div className="font-display font-bold text-royal-950 text-base leading-tight">
+                    Years of Excellence
+                  </div>
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    Trusted by parents since 2002
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right: Photo on colourful shapes */}
-          <div className="ab-visual">
-            <svg className="ab-shapes" viewBox="0 0 500 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              <circle cx="250" cy="262" r="222" fill="none" stroke={INK} strokeOpacity="0.18" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
-              <polygon points="250,130 478,62 478,336 332,404" fill={GREEN} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-              <polygon points="338,262 486,232 486,462 384,474" fill={ORANGE} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-              <circle cx="84" cy="472" r="44" fill={DESK} stroke={INK} strokeWidth="4" />
-            </svg>
+          {/* Right Narrative */}
+          <div className="lg:col-span-6">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-50 text-royal-700 text-xs font-semibold uppercase tracking-[0.12em] mb-4">
+              About Our School
+            </span>
 
-            <div className="ab-photo">
-              <span className="ab-tape ab-tape-l" />
-              <span className="ab-tape ab-tape-r" />
-              {aboutImgError ? (
-                <div className="ab-photo-fallback">School Photo</div>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-[1.15] text-royal-950">
+              Building Bright Futures{" "}
+              <span className="text-royal-700">Since 2002</span>
+            </h2>
+
+            <p className="mt-5 text-[15px] sm:text-base text-slate-600 leading-relaxed">
+              Kid&apos;s Joyland Smart English School in Ghamaria, Jamshedpur is
+              committed to delivering a balanced English-medium education that
+              fosters intellectual curiosity, emotional intelligence, and strong
+              moral character.
+            </p>
+
+            <p className="mt-3.5 text-[15px] sm:text-base text-slate-600 leading-relaxed">
+              Our unique pedagogy —{" "}
+              <span className="font-semibold text-royal-900">
+                &ldquo;The Kid&apos;s Joyland Way&rdquo;
+              </span>{" "}
+              — combines traditional academic rigour with modern teaching
+              practices to create a learning experience that is engaging,
+              inclusive, and future-ready.
+            </p>
+
+            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {highlights.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-royal-200 transition-colors"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-royal-100 text-royal-700 flex items-center justify-center shrink-0">
+                      <Icon className="text-lg" />
+                    </div>
+                    <div>
+                      <h3 className="font-sans font-semibold text-sm text-royal-950">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {onOpenAdmission ? (
+                <button
+                  type="button"
+                  onClick={onOpenAdmission}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-royal-700 hover:bg-royal-800 text-white text-sm font-semibold shadow-sm transition-all group"
+                >
+                  <span>Begin Admissions</span>
+                  <RiArrowRightLine className="text-base group-hover:translate-x-0.5 transition-transform" />
+                </button>
               ) : (
-                <img
-                  src={optimizeImage(
-                    "https://res.cloudinary.com/dnubtrt0q/image/upload/v1777394005/20241129_112922_na3eyd.heic",
-                    { width: 900 }
-                  )}
-                  alt="School campus"
-                  width={900}
-                  height={420}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                  onError={() => setAboutImgError(true)}
-                />
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-royal-700 hover:bg-royal-800 text-white text-sm font-semibold shadow-sm transition-all group"
+                >
+                  <span>Learn More</span>
+                  <RiArrowRightLine className="text-base group-hover:translate-x-0.5 transition-transform" />
+                </a>
               )}
-            </div>
 
-            {/* floating stickers */}
-            <div className="ab-float ab-check-badge" aria-hidden="true">
-              <RiCheckLine />
+              <a
+                href="#gallery"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-200 bg-white text-royal-900 text-sm font-semibold hover:border-royal-300 hover:bg-royal-50 transition-all"
+              >
+                <RiGalleryLine className="text-base text-royal-600" />
+                <span>View Gallery</span>
+              </a>
             </div>
-
-            <div className="ab-float ab-years" style={{ animationDelay: "-1s" }}>
-              <b>24+</b>
-              Years of<br />Excellence
-            </div>
-
-            <div className="ab-float ab-kids-card" style={{ animationDelay: "-2s" }}>
-              <div className="ab-avatars">
-                <MiniKid skin="#F5C28E" hair="#6B3E1E" />
-                <MiniKid skin="#E9B07A" hair="#1B1B2F" style={{ marginLeft: -9 }} />
-                <MiniKid skin="#F5C28E" hair="#E8731A" style={{ marginLeft: -9 }} />
-              </div>
-              <div>
-                <b>500+</b>
-                <span>Happy Students</span>
-              </div>
-            </div>
-
-            <div className="ab-float ab-abc" style={{ animationDelay: "-.6s" }} aria-hidden="true">ABC</div>
-            <RiStarFill className="ab-float ab-star" aria-hidden="true" style={{ animationDelay: "-1.7s" }} />
           </div>
         </div>
 
-        {/* ── Features Grid ─────────────────────────────── */}
-        {features.length > 0 && (
-          <div className="ab-features">
-            {features.map((f, i) => (
-              <div key={f._id ?? i} className="flip-card">
-                <div className="flip-card-inner">
+        {/* Vision & Mission */}
+        <div className="mt-16 lg:mt-20 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-7 sm:p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-royal-700" />
+            <div className="w-11 h-11 rounded-xl bg-royal-100 text-royal-700 flex items-center justify-center mb-4">
+              <RiEyeLine className="text-2xl" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-royal-950">
+              Our Vision
+            </h3>
+            <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+              To nurture confident, compassionate, and curious young learners who
+              excel academically, uphold timeless values, and contribute
+              meaningfully to society.
+            </p>
+          </div>
 
-                  {/* FRONT */}
-                  <div className="flip-card-front" style={{
-                    backgroundImage: `url(${optimizeImage(f.imageUrl, { width: 500, height: 400 })})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}>
-                    <div style={{
-                      position: "absolute", inset: 0,
-                      background: "linear-gradient(to top, rgba(31,42,68,0.82) 35%, rgba(31,42,68,0.05) 100%)",
-                    }} />
-                    <div style={{
-                      position: "absolute", bottom: "18px",
-                      left: 0, right: 0, textAlign: "center", zIndex: 2,
-                    }}>
-                      <h3 style={{
-                        fontFamily: FONT,
-                        fontWeight: 700, color: "#fff", fontSize: "19px",
-                        margin: 0, textShadow: "0 2px 6px rgba(0,0,0,0.5)",
-                      }}>{f.title}</h3>
-                    </div>
-                  </div>
+          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-7 sm:p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-accent" />
+            <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent-dark flex items-center justify-center mb-4">
+              <RiFlagLine className="text-2xl" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-royal-950">
+              Our Mission
+            </h3>
+            <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+              To deliver an accessible, high-standard English-medium education
+              from Nursery to Class 10 through dedicated teaching, safe campus
+              life, co-curricular growth, and strong parent partnerships.
+            </p>
+          </div>
+        </div>
 
-                  {/* BACK: sticky note */}
-                  <div className="flip-card-back" style={{ background: NOTE_BG[i % NOTE_BG.length] }}>
-                    <span className="ab-note-tape" />
-                    <h3 style={{
-                      fontFamily: FONT,
-                      fontWeight: 700, color: NAVY,
-                      fontSize: "19px", marginBottom: "10px",
-                    }}>{f.title}</h3>
-                    <p style={{ color: INK, fontSize: "14.5px", fontWeight: 500, lineHeight: 1.6, margin: 0 }}>{f.desc}</p>
-                  </div>
-
-                </div>
+        {/* Leadership Promise Banner */}
+        <div className="mt-8 rounded-2xl bg-gradient-to-r from-royal-900 via-royal-800 to-royal-700 text-white p-7 sm:p-10 relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl"
+          />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6">
+            <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <RiDoubleQuotesL className="text-2xl text-accent-light" />
+            </div>
+            <div className="flex-1">
+              <p className="font-display text-lg sm:text-xl font-medium leading-relaxed text-white">
+                &ldquo;Every child enters school with unique potential. Our
+                promise is to provide the guidance, discipline, encouragement,
+                and joyful environment they need to grow into capable,
+                kind-hearted individuals.&rdquo;
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-blue-100">
+                <span className="font-semibold text-accent-light">
+                  School Leadership
+                </span>
+                <span className="text-white/30">•</span>
+                <span>Kid&apos;s Joyland Smart English School, Jamshedpur</span>
               </div>
-            ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Academic Pathway */}
+        <div className="mt-20 lg:mt-24">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-50 text-royal-700 text-xs font-semibold uppercase tracking-[0.12em] mb-3">
+              Academic Pathway
+            </span>
+            <h3 className="font-display font-bold text-2xl sm:text-3xl text-royal-950">
+              Complete Education From Nursery to Class 10
+            </h3>
+            <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600">
+              A progressive curriculum thoughtfully structured for every stage
+              of your child&apos;s school journey.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {stages.map((stage, i) => {
+              const Icon = stage.icon;
+              return (
+                <div
+                  key={stage.level}
+                  className="group bg-slate-50 hover:bg-white rounded-2xl p-6 border border-slate-200/70 hover:border-royal-200 hover:shadow-soft transition-all duration-300 flex flex-col"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-11 h-11 rounded-xl bg-royal-700 text-white flex items-center justify-center group-hover:bg-royal-600 transition-colors">
+                      <Icon className="text-xl" />
+                    </div>
+                    <span className="font-display text-2xl font-bold text-slate-200 group-hover:text-royal-200 transition-colors">
+                      0{i + 1}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-royal-600">
+                    {stage.grades}
+                  </div>
+                  <h4 className="font-display font-bold text-lg text-royal-950 mt-1">
+                    {stage.level}
+                  </h4>
+                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                    {stage.desc}
+                  </p>
+                  <ul className="mt-4 pt-4 border-t border-slate-200/70 space-y-2 mt-auto">
+                    {stage.points.map((pt) => (
+                      <li
+                        key={pt}
+                        className="flex items-start gap-2 text-xs text-slate-600 font-medium"
+                      >
+                        <RiCheckLine className="text-royal-600 text-sm shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Dynamic Features Grid */}
+        {features.length > 0 && (
+          <div className="mt-20 lg:mt-24">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-50 text-royal-700 text-xs font-semibold uppercase tracking-[0.12em] mb-3">
+                Campus Highlights
+              </span>
+              <h3 className="font-display font-bold text-2xl sm:text-3xl text-royal-950">
+                Why Families Choose Kid&apos;s Joyland
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {features.map((f, i) => (
+                <FeatureCard key={f._id ?? i} f={f} />
+              ))}
+            </div>
           </div>
         )}
       </div>
-
-      <style>{`
-
-        .ab-section {
-          position: relative; overflow: hidden;
-          background: ${CREAM};
-          padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 24px) clamp(48px, 7vw, 80px);
-        }
-        .ab-scallop { position: absolute; top: -1px; left: 0; width: 100%; height: 14px; z-index: 1; }
-        .ab-doodle { position: absolute; pointer-events: none; z-index: 0; }
-        .ab-inner { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
-
-        .ab-grid {
-          display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
-          margin-bottom: clamp(48px, 7vw, 88px);
-        }
-
-        /* ---------- text ---------- */
-        .ab-tag {
-          display: inline-block; background: ${ORANGE}; color: #fff;
-          border: 2.5px solid ${INK}; border-radius: 30px; padding: 5px 18px;
-          font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
-          transform: rotate(-2deg); margin-bottom: 20px;
-          box-shadow: 0 3px 0 ${INK};
-        }
-        .ab-title {
-          font-family: ${FONT}; font-weight: 700; color: ${NAVY};
-          font-size: clamp(30px, 4.4vw, 54px); line-height: 1.15; margin: 0 0 22px;
-        }
-        .ab-hl { position: relative; display: inline-block; color: ${ORANGE}; }
-        .ab-hl svg { position: absolute; left: 0; bottom: -8px; width: 100%; height: 12px; }
-        .ab-p {
-          font-size: clamp(15px, 1.4vw, 17px); font-weight: 500; color: #4A4A68;
-          line-height: 1.75; margin: 0 0 14px; max-width: 540px;
-        }
-        .ab-highlights {
-          display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px;
-          margin: 26px 0 32px; max-width: 540px;
-        }
-        .ab-hi {
-          display: flex; align-items: center; gap: 10px;
-          font-size: clamp(14px, 1.3vw, 16px); font-weight: 600; color: ${NAVY};
-        }
-        .ab-check {
-          width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-          background: ${GREEN}; color: #fff; border: 2.5px solid ${INK};
-          display: flex; align-items: center; justify-content: center; font-size: 14px;
-        }
-        .ab-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-        .ab-btn {
-          display: inline-block; background: ${GREEN}; color: #fff;
-          padding: 12px 28px; border-radius: 50px;
-          font-weight: 600; font-size: 16px; text-decoration: none;
-          border: 3px solid ${INK}; box-shadow: 0 5px 0 ${INK};
-          transition: transform 0.2s;
-        }
-        .ab-tour {
-          display: inline-flex; align-items: center; gap: 10px;
-          color: ${NAVY}; font-weight: 600; font-size: 16px; text-decoration: none;
-        }
-        .ab-play {
-          width: 46px; height: 46px; border-radius: 50%;
-          background: ${ORANGE}; color: #fff; font-size: 22px;
-          border: 3px solid ${INK}; box-shadow: 0 4px 0 ${INK};
-          display: flex; align-items: center; justify-content: center;
-          transition: transform 0.2s;
-        }
-        .ab-tour:hover .ab-play { transform: scale(1.1); }
-
-        /* ---------- visual ---------- */
-        .ab-visual { position: relative; height: 520px; --ph: 400px; }
-        .ab-shapes { position: absolute; inset: 0; width: 100%; height: 100%; }
-        .ab-photo {
-          position: absolute; left: 6%; top: 56px; width: 66%; height: var(--ph);
-          border: 4px solid ${INK}; border-radius: 26px; background: #fff;
-          box-shadow: 9px 9px 0 ${INK}; transform: rotate(-2deg);
-          overflow: visible;
-        }
-        .ab-photo img, .ab-photo-fallback { border-radius: 22px; }
-        .ab-photo > img { width: 100%; height: 100%; }
-        .ab-photo-fallback {
-          width: 100%; height: 100%; background: #3F8EFC; color: rgba(255,255,255,0.85);
-          display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600;
-        }
-        .ab-tape {
-          position: absolute; top: -14px; width: 70px; height: 22px; z-index: 3;
-          background: rgba(255,255,255,0.8); border: 1.5px solid rgba(43,42,76,0.25);
-        }
-        .ab-tape-l { left: 14%; transform: rotate(-8deg); }
-        .ab-tape-r { right: 14%; transform: rotate(7deg); }
-
-        .ab-float { position: absolute; z-index: 4; animation: ab-bob 3.4s ease-in-out infinite; }
-        .ab-check-badge {
-          left: -2%; top: 24px; width: 64px; height: 64px; border-radius: 50%;
-          background: ${DESK}; border: 3.5px solid ${INK}; box-shadow: 0 4px 0 ${INK};
-          display: flex; align-items: center; justify-content: center; font-size: 32px; color: ${INK};
-        }
-        .ab-years {
-          right: 2%; top: 4px; width: 118px; padding: 16px 12px 12px;
-          background: #FFF3A3; color: ${INK}; font-size: 14px; font-weight: 600; line-height: 1.25;
-          box-shadow: 3px 4px 0 rgba(43,42,76,0.25); transform: rotate(4deg);
-        }
-        .ab-years b { display: block; font-size: 34px; font-weight: 700; line-height: 1.05; }
-        .ab-years::before {
-          content: ""; position: absolute; top: -7px; left: 50%; margin-left: -24px;
-          width: 48px; height: 13px; background: rgba(255,255,255,0.7); border: 1px solid rgba(43,42,76,0.15);
-        }
-        .ab-kids-card {
-          right: 0; bottom: 38px; display: flex; align-items: center; gap: 12px;
-          background: #fff; border: 3px solid ${INK}; border-radius: 18px;
-          padding: 10px 16px 10px 12px; box-shadow: 0 5px 0 ${INK};
-        }
-        .ab-avatars { display: flex; }
-        .ab-kids-card b { display: block; font-size: 20px; font-weight: 700; color: ${NAVY}; line-height: 1.1; }
-        .ab-kids-card span { font-size: 13px; font-weight: 500; color: #5b6477; }
-        .ab-abc {
-          left: 2%; bottom: 56px; width: 62px; height: 62px; border-radius: 12px;
-          background: #3F8EFC; color: #fff; border: 3px solid ${INK}; box-shadow: 0 4px 0 ${INK};
-          display: flex; align-items: center; justify-content: center;
-          font-size: 17px; font-weight: 700; transform: rotate(-9deg);
-        }
-        .ab-star { left: 70%; top: 2px; font-size: 30px; color: ${ORANGE}; }
-
-        /* ---------- features ---------- */
-        .ab-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
-        .flip-card { height: 220px; perspective: 1000px; cursor: pointer; }
-        .flip-card-inner {
-          position: relative; width: 100%; height: 100%;
-          transition: transform 1.1s cubic-bezier(0.4, 0.2, 0.2, 1);
-          transform-style: preserve-3d;
-        }
-        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
-        .flip-card-front, .flip-card-back {
-          position: absolute; width: 100%; height: 100%;
-          backface-visibility: hidden; -webkit-backface-visibility: hidden;
-          overflow: hidden; border-radius: 18px;
-          border: 3px solid ${INK}; box-shadow: 0 6px 0 ${INK};
-        }
-        .flip-card-front { z-index: 2; }
-        .flip-card-back {
-          transform: rotateY(180deg);
-          display: flex; flex-direction: column; align-items: center; justify-content: center;
-          padding: 28px 20px 22px; text-align: center; overflow: visible;
-        }
-        .ab-note-tape {
-          position: absolute; top: -12px; left: 50%; margin-left: -28px;
-          width: 56px; height: 18px; background: rgba(255,255,255,0.75);
-          border: 1px solid rgba(43,42,76,0.2);
-        }
-
-        @keyframes ab-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        .ab-bob { animation: ab-bob 3.4s ease-in-out infinite; }
-        .ab-years { animation-name: ab-bob-tilt; }
-        @keyframes ab-bob-tilt {
-          0%, 100% { transform: rotate(4deg) translateY(0); }
-          50%      { transform: rotate(5.5deg) translateY(-8px); }
-        }
-        .ab-abc { animation-name: ab-bob-abc; }
-        @keyframes ab-bob-abc {
-          0%, 100% { transform: rotate(-9deg) translateY(0); }
-          50%      { transform: rotate(-6deg) translateY(-8px); }
-        }
-
-        /* ---------- responsive ---------- */
-        @media (max-width: 900px) {
-          .ab-grid { grid-template-columns: 1fr; gap: 44px; }
-          .ab-visual { height: 460px; --ph: 340px; max-width: 520px; width: 100%; margin: 0 auto; }
-          .ab-features { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 520px) {
-          .ab-highlights { grid-template-columns: 1fr; }
-          .ab-visual { height: 400px; --ph: 290px; }
-          .ab-years { width: 100px; }
-          .ab-kids-card b { font-size: 17px; }
-          .ab-features { grid-template-columns: 1fr; }
-          .flip-card { height: 190px; }
-        }
-        @media (max-width: 400px) {
-          .flip-card { height: 170px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .ab-float, .ab-bob { animation: none !important; }
-          .flip-card-inner { transition: none; }
-        }
-      `}</style>
     </section>
   );
 }
